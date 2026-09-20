@@ -772,13 +772,51 @@
             );
         };
 
-        const AttendanceView = ({ classes, today }) => {
+        const AttendanceView = ({ classes, today, appSettings }) => {
             const [selClass, setSelClass] = useState('');
             const [students, setStudents] = useState([]);
             const [localAttendance, setLocalAttendance] = useState({});
             const [localRemarks, setLocalRemarks] = useState({});
             const [saving, setSaving] = useState(false);
             const [loading, setLoading] = useState(false);
+
+            const [isLocked, setIsLocked] = useState(false);
+            const [lockMessage, setLockMessage] = useState('');
+
+            // ระบบตรวจสอบเวลาแบบ Real-time
+            useEffect(() => {
+                const checkTime = () => {
+                    const now = new Date();
+                    const currentMins = now.getHours() * 60 + now.getMinutes();
+                    
+                    const [oH, oM] = (appSettings?.openTime || '00:00').split(':').map(Number);
+                    const openMins = oH * 60 + oM;
+                    
+                    const [cH, cM] = (appSettings?.closeTime || '23:59').split(':').map(Number);
+                    const closeMins = cH * 60 + cM;
+
+                    let locked = false;
+                    let msg = '';
+
+                    // กรณีเวลาเปิดน้อยกว่าเวลาปิด (เช็กภายในวันเดียวกัน)
+                    if (openMins <= closeMins) {
+                        if (currentMins < openMins) { locked = true; msg = `เปิดให้เช็กชื่อเวลา ${appSettings.openTime} น.`; }
+                        else if (currentMins >= closeMins) { locked = true; msg = `ปิดรับเช็กชื่อแล้วตั้งแต่เวลา ${appSettings.closeTime} น.`; }
+                    } else {
+                        // กรณีเวลาเปิดมากกว่าเวลาปิด (เช็กคร่อมวัน หรือกะกลางคืน)
+                        if (currentMins >= closeMins && currentMins < openMins) {
+                            locked = true; msg = `อยู่นอกเวลาเช็กชื่อ (เปิด ${appSettings.openTime} น. - ปิด ${appSettings.closeTime} น.)`;
+                        }
+                    }
+
+                    setIsLocked(locked);
+                    setLockMessage(msg);
+                };
+
+                checkTime();
+                const timer = setInterval(checkTime, 10000); // ตรวจสอบทุกๆ 10 วินาที
+                return () => clearInterval(timer);
+            }, [appSettings]);
 
             useEffect(() => {
                 if (!selClass || !window.FirebaseServices) {
@@ -854,6 +892,18 @@
                 }
                 setSaving(false);
             };
+
+            if (isLocked) {
+                return (
+                    <div className="p-6 h-full flex flex-col items-center justify-center text-center mt-20 animate-in">
+                        <div className="w-24 h-24 bg-gray-200 text-gray-400 rounded-full flex items-center justify-center mb-6 text-5xl shadow-inner border-4 border-white">
+                            <i className="ri-lock-2-line"></i>
+                        </div>
+                        <h2 className="text-2xl font-black text-gray-800 mb-2">ระบบล็อกอยู่</h2>
+                        <p className="text-[#0084e2] text-[14px] font-bold bg-white px-5 py-3 rounded-2xl shadow-sm border border-gray-100">{lockMessage}</p>
+                    </div>
+                );
+            }
 
             return (
                 <div className="p-6 h-full flex flex-col">
@@ -931,6 +981,10 @@
         };
 
         const ReportView = ({ classes, today }) => {
+            // State สำหรับจัดการโหมดรายงาน
+            const [reportMode, setReportMode] = useState('daily'); // 'daily' หรือ 'stats'
+
+            // --- States สำหรับโหมด รายงานย้อนหลัง (Daily) ---
             const [viewDate, setViewDate] = useState(today);
             const [selectedClassId, setSelectedClassId] = useState(null);
             const [reportData, setReportData] = useState({});
@@ -938,19 +992,22 @@
             const [loading, setLoading] = useState(true);
             const [searchStudent, setSearchStudent] = useState("");
             const [personalReport, setPersonalReport] = useState(null);
-            const [openLevels, setOpenLevels] = useState({}); // Tracking which level accordion is open
-
+            const [openLevels, setOpenLevels] = useState({});
             const [reportStatusDetails, setReportStatusDetails] = useState({ p: [], l: [], a: [], s: [], b: [] });
             const [selectedReportStatus, setSelectedReportStatus] = useState(null);
 
+            // --- States สำหรับโหมด รายงานสรุปสถิติ (Stats) ---
+            const [statClassId, setStatClassId] = useState("");
+            const currentYearMonth = today.substring(0, 7); // รูปแบบ YYYY-MM
+            const [statStartMonth, setStatStartMonth] = useState(currentYearMonth);
+            const [statEndMonth, setStatEndMonth] = useState(currentYearMonth);
+            const [isExporting, setIsExporting] = useState(false);
+
             const toggleLevel = (level) => {
-                setOpenLevels(prev => ({
-                    ...prev,
-                    [level]: !prev[level]
-                }));
+                setOpenLevels(prev => ({ ...prev, [level]: !prev[level] }));
             };
 
-            const fetchReportData = useCallback(async () => {
+            const fetchDailyReportData = useCallback(async () => {
                 if (!window.FirebaseServices) return;
                 setLoading(true);
                 try {
@@ -967,7 +1024,12 @@
                 } catch (e) { console.error(e); } finally { setLoading(false); }
             }, [classes, viewDate]);
 
-            useEffect(() => { if (Object.keys(classes).length > 0) fetchReportData(); else setLoading(false); }, [classes, viewDate, fetchReportData]);
+            useEffect(() => { 
+                if (reportMode === 'daily') {
+                    if (Object.keys(classes).length > 0) fetchDailyReportData(); 
+                    else setLoading(false); 
+                }
+            }, [classes, viewDate, reportMode, fetchDailyReportData]);
 
             const deleteDayData = async () => {
                 if (!window.FirebaseServices) return;
@@ -976,7 +1038,7 @@
                     text: `คุณต้องการลบข้อมูลทั้งหมดของวันที่ ${formatDisplayDate(viewDate)} ใช่หรือไม่?`,
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonColor: '#1fb0ff',
+                    confirmButtonColor: '#0084e2',
                     confirmButtonText: 'ยืนยันการลบ'
                 });
 
@@ -989,7 +1051,7 @@
                         ]);
                         await Promise.all(promises);
                         Swal.fire('สำเร็จ', 'ลบข้อมูลเรียบร้อยแล้ว', 'success');
-                        await fetchReportData(); 
+                        await fetchDailyReportData(); 
                     } catch (e) {
                         Swal.fire('Error', 'ไม่สามารถลบข้อมูลได้', 'error');
                     }
@@ -1009,7 +1071,7 @@
                 return groups;
             }, [classes]);
 
-            const levelsList = ["อ.1", "อ.2", "อ.3", "ป.1", "ป.2", "ป.3", "ป.4", "ป.5", "ป.6"];
+            const levelsList = ["อ.1", "อ.2", "อ.3", "ป.1", "ป.2", "ป.3", "ป.4", "ป.5", "ป.6", "ม.1", "ม.2", "ม.3", "ม.4", "ม.5", "ม.6"];
 
             const schoolSummary = useMemo(() => {
                 let totalStudents = 0; let summary = { p: 0, l: 0, a: 0, s: 0, b: 0 };
@@ -1022,18 +1084,15 @@
                 });
                 return { totalStudents, summary };
             }, [classes, studentsData, reportData]);
+
             useEffect(() => {
                 const detailedStatus = { p: [], l: [], a: [], s: [], b: [] };
-
                 Object.keys(classes).forEach(classId => {
                     const classStudents = studentsData[classId] || {};
                     const classReport = reportData[classId] || {};
-
                     Object.entries(classReport).forEach(([studentId, statusVal]) => {
                         let status = typeof statusVal === 'object' ? statusVal.status : statusVal;
                         let remark = typeof statusVal === 'object' ? statusVal.remark : '';
-
-                        // ถ้ามีสถานะตรงกับในระบบ และมีข้อมูลนักเรียนคนนี้
                         if (detailedStatus[status] !== undefined && classStudents[studentId]) {
                             detailedStatus[status].push({
                                 classId: classId,
@@ -1045,7 +1104,6 @@
                         }
                     });
                 });
-
                 setReportStatusDetails(detailedStatus);
             }, [reportData, studentsData, classes]);
 
@@ -1054,223 +1112,454 @@
                 setLoading(true);
                 try {
                     const { db, functions } = window.FirebaseServices;
-                    let foundStudent = null;
-                    let foundClassId = null;
+                    let foundStudent = null; let foundClassId = null;
 
                     for (const cid of Object.keys(classes)) {
                         const stds = studentsData[cid];
                         if (stds) {
-                            const match = Object.entries(stds).find(([id, s]) => 
-                                s.sid === searchStudent || 
-                                s.name.includes(searchStudent)
-                            );
-                            if (match) {
-                                foundStudent = { id: match[0], ...match[1] };
-                                foundClassId = cid;
-                                break;
-                            }
+                            const match = Object.entries(stds).find(([id, s]) => s.sid === searchStudent || s.name.includes(searchStudent));
+                            if (match) { foundStudent = { id: match[0], ...match[1] }; foundClassId = cid; break; }
                         }
                     }
 
                     if (!foundStudent) {
                         Swal.fire("ไม่พบข้อมูล", "ไม่พบรายชื่อหรือรหัสนักเรียนนี้ในระบบ", "info");
-                        setLoading(false);
-                        return;
+                        setLoading(false); return;
                     }
 
                     const historySnap = await functions.get(functions.ref(db, `attendance/${foundClassId}`));
                     const allHistory = historySnap.val() || {};
-                    
                     const personalLogs = [];
                     Object.entries(allHistory).forEach(([date, att]) => {
                         if (att[foundStudent.id]) {
                             let attVal = att[foundStudent.id];
-                            personalLogs.push({
-                                date,
-                                status: typeof attVal === 'object' ? attVal.status : attVal,
-                                remark: typeof attVal === 'object' ? attVal.remark : ''
-                            });
+                            personalLogs.push({ date, status: typeof attVal === 'object' ? attVal.status : attVal, remark: typeof attVal === 'object' ? attVal.remark : '' });
                         }
                     });
-
                     personalLogs.sort((a, b) => b.date.localeCompare(a.date));
-
-                    setPersonalReport({
-                        student: foundStudent,
-                        className: classes[foundClassId].name,
-                        logs: personalLogs
-                    });
+                    setPersonalReport({ student: foundStudent, className: classes[foundClassId].name, logs: personalLogs });
                 } catch (e) {
-                    console.error(e);
                     Swal.fire("Error", "เกิดข้อผิดพลาดในการดึงข้อมูล", "error");
+                } finally { setLoading(false); }
+            };
+
+            // ================== ฟังก์ชันออกรายงานสถิติ (Stats Report) ==================
+            
+            const getMonthsInRange = (start, end) => {
+                const dates = [];
+                let curr = new Date(`${start}-01`);
+                const last = new Date(`${end}-01`);
+                while (curr <= last) {
+                    dates.push(curr.toISOString().substring(0, 7)); 
+                    curr.setMonth(curr.getMonth() + 1);
+                }
+                return dates;
+            };
+
+            const getMonthNameThai = (yyyyMM) => {
+                const [y, m] = yyyyMM.split('-');
+                const date = new Date(y, parseInt(m) - 1, 1);
+                return date.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+            };
+
+            const generateStatsExcel = async () => {
+                if (!statClassId) return Swal.fire('แจ้งเตือน', 'กรุณาเลือกห้องเรียน', 'warning');
+                if (statStartMonth > statEndMonth) return Swal.fire('แจ้งเตือน', 'เดือนเริ่มต้นต้องน้อยกว่าหรือเท่ากับเดือนสิ้นสุด', 'warning');
+
+                setIsExporting(true);
+                try {
+                    const { db, functions } = window.FirebaseServices;
+                    
+                    const stdSnap = await functions.get(functions.ref(db, `students/${statClassId}`));
+                    const stdData = stdSnap.val();
+                    if (!stdData) {
+                        Swal.fire('ข้อมูลว่างเปล่า', 'ไม่มีรายชื่อนักเรียนในห้องนี้', 'info');
+                        setIsExporting(false); return;
+                    }
+                    const studentsList = Object.entries(stdData).map(([id, v]) => ({ id, ...v })).sort((a, b) => a.no - b.no);
+
+                    const attSnap = await functions.get(functions.ref(db, `attendance/${statClassId}`));
+                    const allAttendance = attSnap.val() || {};
+
+                    const monthsInRange = getMonthsInRange(statStartMonth, statEndMonth);
+                    const wb = window.XLSX.utils.book_new();
+
+                    const summaryData = {};
+                    studentsList.forEach(s => {
+                        summaryData[s.id] = { no: s.no, name: s.name, nickname: s.nickname, monthly: {}, total: { p:0, l:0, a:0, s:0, b:0 } };
+                        monthsInRange.forEach(m => {
+                            summaryData[s.id].monthly[m] = { p:0, l:0, a:0, s:0, b:0 };
+                        });
+                    });
+
+                    const statusGridLabel = { p: 'มา', l: 'สาย', a: 'ขาด', s: 'ป่วย', b: 'กิจ' };
+                    let hasAnyStartData = false;
+                    let hasAnyEndData = false;
+
+                    for (const monthStr of monthsInRange) {
+                        const [year, month] = monthStr.split('-');
+                        const daysInMonth = new Date(year, parseInt(month), 0).getDate();
+                        const monthNameThai = getMonthNameThai(monthStr);
+                        
+                        const thisMonthDates = Object.keys(allAttendance).filter(d => d.startsWith(monthStr)).sort();
+                        if (monthStr === statStartMonth && thisMonthDates.length > 0) hasAnyStartData = true;
+                        if (monthStr === statEndMonth && thisMonthDates.length > 0) hasAnyEndData = true;
+
+                        const sheetData = [];
+
+                        const headerRow = ['เลขที่', 'ชื่อ-สกุล'];
+                        for (let i = 1; i <= daysInMonth; i++) headerRow.push(i);
+                        headerRow.push('มา', 'สาย', 'ขาด', 'ลาป่วย', 'ลากิจ');
+                        sheetData.push(headerRow);
+
+                        studentsList.forEach(student => {
+                            const fullName = `${student.name} ${student.nickname ? `(${student.nickname})` : ''}`;
+                            const row = [student.no, fullName];
+                            let counts = { p: 0, l: 0, a: 0, s: 0, b: 0 };
+
+                            for (let day = 1; day <= daysInMonth; day++) {
+                                const dateStr = `${monthStr}-${String(day).padStart(2, '0')}`;
+                                const dayRecord = allAttendance[dateStr] ? allAttendance[dateStr][student.id] : null;
+                                
+                                if (dayRecord) {
+                                    const statusKey = typeof dayRecord === 'object' ? dayRecord.status : dayRecord;
+                                    row.push(statusGridLabel[statusKey] || '');
+                                    if (counts[statusKey] !== undefined) counts[statusKey]++;
+                                } else {
+                                    row.push(''); 
+                                }
+                            }
+
+                            row.push(counts.p, counts.l, counts.a, counts.s, counts.b);
+                            sheetData.push(row);
+
+                            summaryData[student.id].monthly[monthStr] = counts;
+                            summaryData[student.id].total.p += counts.p;
+                            summaryData[student.id].total.l += counts.l;
+                            summaryData[student.id].total.a += counts.a;
+                            summaryData[student.id].total.s += counts.s;
+                            summaryData[student.id].total.b += counts.b;
+                        });
+
+                        const ws = window.XLSX.utils.aoa_to_sheet(sheetData);
+                        
+                        const colWidths = [{ wch: 6 }, { wch: 35 }]; 
+                        for(let i=0; i<daysInMonth; i++) colWidths.push({ wch: 3.5 }); 
+                        for(let i=0; i<5; i++) colWidths.push({ wch: 6 }); 
+                        ws['!cols'] = colWidths;
+
+                        window.XLSX.utils.book_append_sheet(wb, ws, monthNameThai.substring(0, 31));
+                    }
+
+                    if (!hasAnyStartData) Swal.fire('คำเตือนข้อมูล', `ไม่พบประวัติการเช็กชื่อในเดือนเริ่มต้น (${getMonthNameThai(statStartMonth)})`, 'info');
+                    else if (!hasAnyEndData) Swal.fire('คำเตือนข้อมูล', `ไม่พบประวัติการเช็กชื่อในเดือนสิ้นสุด (${getMonthNameThai(statEndMonth)})`, 'info');
+
+                    const summaryRows = [];
+                    const summaryMerges = [];
+
+                    const headerRow1 = ['เลขที่', 'ชื่อ-สกุล'];
+                    const headerRow2 = ['', '']; 
+                    
+                    summaryMerges.push({ s: { r: 0, c: 0 }, e: { r: 1, c: 0 } });
+                    summaryMerges.push({ s: { r: 0, c: 1 }, e: { r: 1, c: 1 } });
+
+                    let currentColIndex = 2;
+
+                    monthsInRange.forEach(monthStr => {
+                        const monthName = getMonthNameThai(monthStr);
+                        headerRow1.push(monthName, '', '', '', ''); 
+                        headerRow2.push('มา', 'สาย', 'ขาด', 'ลาป่วย', 'ลากิจ');
+                        summaryMerges.push({ s: { r: 0, c: currentColIndex }, e: { r: 0, c: currentColIndex + 4 } });
+                        currentColIndex += 5;
+                    });
+
+                    headerRow1.push('สรุปรวมทั้งหมด', '', '', '', '');
+                    headerRow2.push('มา', 'สาย', 'ขาด', 'ลาป่วย', 'ลากิจ');
+                    summaryMerges.push({ s: { r: 0, c: currentColIndex }, e: { r: 0, c: currentColIndex + 4 } });
+
+                    summaryRows.push(headerRow1, headerRow2);
+
+                    studentsList.forEach(student => {
+                        const fullName = `${student.name} ${student.nickname ? `(${student.nickname})` : ''}`;
+                        const row = [student.no, fullName];
+                        const sData = summaryData[student.id];
+
+                        monthsInRange.forEach(monthStr => {
+                            const mData = sData.monthly[monthStr];
+                            row.push(mData.p, mData.l, mData.a, mData.s, mData.b);
+                        });
+
+                        row.push(sData.total.p, sData.total.l, sData.total.a, sData.total.s, sData.total.b);
+                        summaryRows.push(row);
+                    });
+
+                    const wsSummary = window.XLSX.utils.aoa_to_sheet(summaryRows);
+                    wsSummary['!merges'] = summaryMerges;
+
+                    const sumColWidths = [{ wch: 6 }, { wch: 35 }];
+                    for(let i=0; i< (monthsInRange.length * 5) + 5; i++) sumColWidths.push({ wch: 7.5 });
+                    wsSummary['!cols'] = sumColWidths;
+
+                    window.XLSX.utils.book_append_sheet(wb, wsSummary, "สรุปรวม");
+
+                    const classNameStr = classes[statClassId].name;
+                    const classNameSafe = classNameStr.replace(/[/\\?%*:|"<>]/g, '-');
+                    window.XLSX.writeFile(wb, `สรุปสถิติ_${classNameSafe}_${statStartMonth}_ถึง_${statEndMonth}.xlsx`);
+                    
+                    Swal.fire({ icon: 'success', title: 'ส่งออกสำเร็จ', text: 'ดาวน์โหลดไฟล์ Excel เรียบร้อยแล้ว', timer: 2000 });
+
+                } catch (e) {
+                    console.error("Export Error:", e);
+                    Swal.fire('Error', 'เกิดข้อผิดพลาดในการออกรายงาน', 'error');
                 } finally {
-                    setLoading(false);
+                    setIsExporting(false);
                 }
             };
 
             return (
                 <div className="p-6">
-                    <div className="flex justify-between items-center mb-6">
-                        <h2 className="text-2xl font-black text-gray-800">รายงานข้อมูล</h2>
-                        <button onClick={deleteDayData} className="w-10 h-10 rounded-full bg-red-50 text-red-500 flex items-center justify-center active:scale-90 transition-transform">
-                            <Icons.Trash />
+                    {/* Header */}
+                    <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-2xl font-black text-gray-800">รายงาน</h2>
+                        {reportMode === 'daily' && (
+                            <button onClick={deleteDayData} className="w-10 h-10 rounded-full bg-red-50 text-red-500 flex items-center justify-center active:scale-90 transition-transform">
+                                <Icons.Trash />
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Category Menu (Tabs) */}
+                    <div className="flex bg-gray-200/50 p-1 rounded-full mb-6">
+                        <button 
+                            onClick={() => setReportMode('daily')} 
+                            className={`flex-1 py-3 text-sm font-bold rounded-full transition-all ${reportMode === 'daily' ? 'bg-white text-primary shadow-sm' : 'text-gray-500'}`}
+                        >
+                            รายงานย้อนหลัง
+                        </button>
+                        <button 
+                            onClick={() => setReportMode('stats')} 
+                            className={`flex-1 py-3 text-sm font-bold rounded-full transition-all ${reportMode === 'stats' ? 'bg-white text-primary shadow-sm' : 'text-gray-500'}`}
+                        >
+                            รายงานสรุปสถิติ
                         </button>
                     </div>
 
-                    <div className="space-y-3 mb-8">
-                        <div className="relative">
-                            <input type="date" value={viewDate} onChange={e=>setViewDate(e.target.value)} className="w-full p-5 pl-12 rounded-[2rem] bg-white border border-gray-100 font-bold text-gray-700 shadow-sm appearance-none outline-none focus:ring-2 focus:ring-primary/10" />
-                            <div className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"><Icons.Calendar /></div>
-                        </div>
-                        
-                        <div className="flex gap-2">
-                            <div className="relative flex-1">
-                                <input 
-                                    type="text" 
-                                    placeholder="ค้นหารายคน (ชื่อ หรือ รหัส)" 
-                                    value={searchStudent}
-                                    onChange={e => setSearchStudent(e.target.value)}
-                                    className="w-full p-4 pl-12 rounded-[2rem] bg-white border border-gray-100 font-bold text-gray-700 shadow-sm outline-none focus:ring-2 focus:ring-primary/10 text-sm"
-                                />
-                                <div className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"><Icons.UserGroup /></div>
-                            </div>
-                            <button onClick={handleSearchStudent} className="bg-primary text-white px-6 rounded-[2rem] font-bold shadow-lg active:scale-95 transition-transform text-sm">ค้นหา</button>
-                        </div>
-                    </div>
-
-                    {loading ? <div className="flex justify-center py-20 text-primary"><Icons.Loader /></div> : (
-                        <>
-                            {personalReport ? (
-                                <div className="animate-in">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <h3 className="font-black text-gray-800">ประวัติรายบุคคล</h3>
-                                        <button onClick={() => setPersonalReport(null)} className="text-xs text-primary font-bold">ดูรายงานภาพรวม</button>
-                                    </div>
-                                    <div className="bg-white p-6 rounded-[2.5rem] shadow-xl border-2 border-primary/10 mb-8">
-                                        <div className="flex justify-between items-start mb-6">
-                                            <div>
-                                                <div className="text-lg font-black text-primary">{personalReport.student.name}</div>
-                                                <div className="text-xs font-bold text-gray-400">เลขที่ {personalReport.student.no} | {personalReport.className}</div>
-                                            </div>
-                                            <div className="bg-gray-50 px-3 py-1 rounded-lg text-[14px] font-bold text-gray-500 uppercase tracking-tighter">ID: {personalReport.student.sid}</div>
-                                        </div>
-                                        
-                                        <div className="space-y-2 max-h-[400px] overflow-y-auto">
-                                            {personalReport.logs.length === 0 ? (
-                                                <div className="text-center py-10 text-gray-300 font-bold">ไม่พบประวัติการเช็กชื่อ</div>
-                                            ) : (
-                                                personalReport.logs.map((log, idx) => {
-                                                    const status = STATUS_MAP[log.status];
-                                                    return (
-                                                        <div key={idx} className="flex flex-col p-3 bg-gray-50 rounded-2xl border border-white mb-2">
-                                                            <div className="flex items-center justify-between">
-                                                                <span className="text-xs font-bold text-gray-600">{formatDisplayDate(log.date)}</span>
-                                                                <div className={`${status.color} text-white text-[12px] font-bold px-3 py-1 rounded-full`}>
-                                                                    {status.label}
-                                                                </div>
-                                                            </div>
-                                                            {log.remark && <div className="mt-2 text-[12px] text-gray-500 bg-yellow-50 p-2 rounded-lg border border-gray-100 overflow-x-auto whitespace-nowrap max-w-full">หมายเหตุ: {log.remark}</div>}
-                                                        </div>
-                                                    )
-                                                })
-                                            )}
-                                        </div>
-                                    </div>
+                    {/* ======================= หมวด: รายงานย้อนหลัง (Daily) ======================= */}
+                    {reportMode === 'daily' && (
+                        <div className="animate-in">
+                            <div className="space-y-3 mb-8">
+                                <div className="relative">
+                                    <input type="date" value={viewDate} onChange={e=>setViewDate(e.target.value)} className="w-full p-5 pl-12 rounded-[2rem] bg-white border border-gray-100 font-bold text-gray-700 shadow-sm appearance-none outline-none focus:ring-2 focus:ring-primary/10" />
+                                    <div className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"><Icons.Calendar /></div>
                                 </div>
-                            ) : (
-                                <>
-                                    <div className="bg-white p-6 rounded-[2.5rem] border-2 border-primary/10 shadow-xl mb-10">
-                                        <div className="flex justify-between items-end mb-6">
-                                            <h3 className="text-primary font-black text-lg">สรุปภาพรวมโรงเรียน</h3>
-                                            <div className="text-right">
-                                                <div className="text-2xl font-black text-gray-800">{schoolSummary.totalStudents}</div>
-                                                <div className="text-[14px] text-gray-400 font-bold uppercase">คนทั้งหมด</div>
-                                            </div>
-                                        </div>
-                                        <div className="grid grid-cols-5 gap-2">
-                                            {Object.entries(STATUS_MAP).map(([key, val]) => (
-                                                <div 
-                                                    key={key} 
-                                                    onClick={() => setSelectedReportStatus(key)}
-                                                    className={`${val.light} p-3 rounded-2xl text-center cursor-pointer hover:shadow-md transition-all active:scale-95 border border-white`}
-                                                >
-                                                    <div className={`${val.text} font-black text-xl`}>{schoolSummary.summary[key]}</div>
-                                                    <div className={`${val.text} text-[12px] font-bold`}>{val.label}</div>
-                                                </div>
-                                            ))}
-                                        </div>
+                                
+                                <div className="flex gap-2">
+                                    <div className="relative flex-1">
+                                        <input 
+                                            type="text" 
+                                            placeholder="ค้นหารายคน (ชื่อ หรือ รหัส)" 
+                                            value={searchStudent}
+                                            onChange={e => setSearchStudent(e.target.value)}
+                                            className="w-full p-4 pl-12 rounded-[2rem] bg-white border border-gray-100 font-bold text-gray-700 shadow-sm outline-none focus:ring-2 focus:ring-primary/10 text-sm"
+                                        />
+                                        <div className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"><Icons.UserGroup /></div>
                                     </div>
-                                    
-                                    <div className="space-y-4">
-                                        {levelsList.map(level => {
-                                            const levelClasses = groupedReportClasses[level] || [];
-                                            if (levelClasses.length === 0) return null;
-                                            
-                                            const isOpen = openLevels[level];
-                                            
-                                            return (
-                                                <div key={level} className="space-y-2">
-                                                    <button 
-                                                        onClick={() => toggleLevel(level)}
-                                                        className={`w-full flex items-center justify-between p-5 rounded-[2rem] bg-white border border-gray-100 shadow-sm font-black text-lg transition-all ${isOpen ? 'text-primary border-primary/20' : 'text-gray-700'}`}
-                                                    >
-                                                        <span>ระดับชั้น {level}</span>
-                                                        <div className={isOpen ? 'text-primary' : 'text-gray-400'}>
-                                                            {isOpen ? <Icons.ArrowUp /> : <Icons.ArrowDown />}
-                                                        </div>
-                                                    </button>
-                                                    
-                                                    {isOpen && (
-                                                        <div className="space-y-3 pl-4 animate-in">
-                                                            {levelClasses.map(c => {
-                                                                const att = reportData[c.id] || {}; 
-                                                                const vals = Object.values(att);
-                                                                return (
-                                                                    <div 
-                                                                        key={c.id} 
-                                                                        onClick={() => vals.length > 0 && setSelectedClassId(c.id)} 
-                                                                        className={`bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm transition-all ${vals.length > 0 ? 'cursor-pointer hover:border-primary/20 active:scale-95' : 'opacity-50'}`}
-                                                                    >
-                                                                        <div className="flex justify-between items-center mb-4">
-                                                                            <div className="font-bold text-gray-800 text-lg">{c.name}</div>
-                                                                            {vals.length === 0 && <span className="text-[14px] font-bold text-gray-300 uppercase">ยังไม่เช็กชื่อ</span>}
-                                                                        </div>
-                                                                        <div className="grid grid-cols-5 gap-2">
-                                                                            {Object.entries(STATUS_MAP).map(([key, val]) => (
-                                                                                <div key={key} className={`${val.light} p-3 rounded-2xl text-center`}>
-                                                                                    <div className={`${val.text} font-black text-lg`}>{vals.filter(v=>(typeof v === 'object' ? v.status : v)===key).length}</div>
-                                                                                    <div className={`${val.text} text-[12px] font-bold`}>{val.label}</div>
-                                                                                </div>
-                                                                            ))}
+                                    <button onClick={handleSearchStudent} className="bg-primary text-white px-6 rounded-[2rem] font-bold shadow-lg active:scale-95 transition-transform text-sm">ค้นหา</button>
+                                </div>
+                            </div>
+
+                            {loading ? <div className="flex justify-center py-20 text-primary"><Icons.Loader /></div> : (
+                                <>
+                                    {personalReport ? (
+                                        <div className="animate-in">
+                                            <div className="flex items-center justify-between mb-4">
+                                                <h3 className="font-black text-gray-800">ประวัติรายบุคคล</h3>
+                                                <button onClick={() => setPersonalReport(null)} className="text-xs text-primary font-bold">ดูรายงานภาพรวม</button>
+                                            </div>
+                                            <div className="bg-white p-6 rounded-[2.5rem] shadow-xl border-2 border-primary/10 mb-8">
+                                                <div className="flex justify-between items-start mb-6">
+                                                    <div>
+                                                        <div className="text-lg font-black text-primary">{personalReport.student.name}</div>
+                                                        <div className="text-xs font-bold text-gray-400">เลขที่ {personalReport.student.no} | {personalReport.className}</div>
+                                                    </div>
+                                                    <div className="bg-gray-50 px-3 py-1 rounded-lg text-[14px] font-bold text-gray-500 uppercase tracking-tighter">ID: {personalReport.student.sid}</div>
+                                                </div>
+                                                
+                                                <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                                                    {personalReport.logs.length === 0 ? (
+                                                        <div className="text-center py-10 text-gray-300 font-bold">ไม่พบประวัติการเช็กชื่อ</div>
+                                                    ) : (
+                                                        personalReport.logs.map((log, idx) => {
+                                                            const status = STATUS_MAP[log.status];
+                                                            return (
+                                                                <div key={idx} className="flex flex-col p-3 bg-gray-50 rounded-2xl border border-white mb-2">
+                                                                    <div className="flex items-center justify-between">
+                                                                        <span className="text-xs font-bold text-gray-600">{formatDisplayDate(log.date)}</span>
+                                                                        <div className={`${status.color} text-white text-[12px] font-bold px-3 py-1 rounded-full`}>
+                                                                            {status.label}
                                                                         </div>
                                                                     </div>
-                                                                );
-                                                            })}
-                                                        </div>
+                                                                    {log.remark && <div className="mt-2 text-[12px] text-gray-500 bg-yellow-50 p-2 rounded-lg border border-gray-100 overflow-x-auto whitespace-nowrap max-w-full">หมายเหตุ: {log.remark}</div>}
+                                                                </div>
+                                                            )
+                                                        })
                                                     )}
                                                 </div>
-                                            );
-                                        })}
-                                    </div>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <div className="bg-white p-6 rounded-[2.5rem] border-2 border-primary/10 shadow-xl mb-10">
+                                                <div className="flex justify-between items-end mb-6">
+                                                    <h3 className="text-primary font-black text-lg">สรุปภาพรวมโรงเรียน</h3>
+                                                    <div className="text-right">
+                                                        <div className="text-2xl font-black text-gray-800">{schoolSummary.totalStudents}</div>
+                                                        <div className="text-[14px] text-gray-400 font-bold uppercase">คนทั้งหมด</div>
+                                                    </div>
+                                                </div>
+                                                <div className="grid grid-cols-5 gap-2">
+                                                    {Object.entries(STATUS_MAP).map(([key, val]) => (
+                                                        <div 
+                                                            key={key} 
+                                                            onClick={() => setSelectedReportStatus(key)}
+                                                            className={`${val.light} p-3 rounded-2xl text-center cursor-pointer hover:shadow-md transition-all active:scale-95 border border-white`}
+                                                        >
+                                                            <div className={`${val.text} font-black text-xl`}>{schoolSummary.summary[key]}</div>
+                                                            <div className={`${val.text} text-[12px] font-bold`}>{val.label}</div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="space-y-4">
+                                                {levelsList.map(level => {
+                                                    const levelClasses = groupedReportClasses[level] || [];
+                                                    if (levelClasses.length === 0) return null;
+                                                    
+                                                    const isOpen = openLevels[level];
+                                                    
+                                                    return (
+                                                        <div key={level} className="space-y-2">
+                                                            <button 
+                                                                onClick={() => toggleLevel(level)}
+                                                                className={`w-full flex items-center justify-between p-5 rounded-[2rem] bg-white border border-gray-100 shadow-sm font-black text-lg transition-all ${isOpen ? 'text-primary border-primary/20' : 'text-gray-700'}`}
+                                                            >
+                                                                <span>ระดับชั้น {level}</span>
+                                                                <div className={isOpen ? 'text-primary' : 'text-gray-400'}>
+                                                                    {isOpen ? <Icons.ArrowUp /> : <Icons.ArrowDown />}
+                                                                </div>
+                                                            </button>
+                                                            
+                                                            {isOpen && (
+                                                                <div className="space-y-3 pl-4 animate-in">
+                                                                    {levelClasses.map(c => {
+                                                                        const att = reportData[c.id] || {}; 
+                                                                        const vals = Object.values(att);
+                                                                        return (
+                                                                            <div 
+                                                                                key={c.id} 
+                                                                                onClick={() => vals.length > 0 && setSelectedClassId(c.id)} 
+                                                                                className={`bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm transition-all ${vals.length > 0 ? 'cursor-pointer hover:border-primary/20 active:scale-95' : 'opacity-50'}`}
+                                                                            >
+                                                                                <div className="flex justify-between items-center mb-4">
+                                                                                    <div className="font-bold text-gray-800 text-lg">{c.name}</div>
+                                                                                    {vals.length === 0 && <span className="text-[14px] font-bold text-gray-300 uppercase">ยังไม่เช็กชื่อ</span>}
+                                                                                </div>
+                                                                                <div className="grid grid-cols-5 gap-2">
+                                                                                    {Object.entries(STATUS_MAP).map(([key, val]) => (
+                                                                                        <div key={key} className={`${val.light} p-3 rounded-2xl text-center`}>
+                                                                                            <div className={`${val.text} font-black text-lg`}>{vals.filter(v=>(typeof v === 'object' ? v.status : v)===key).length}</div>
+                                                                                            <div className={`${val.text} text-[12px] font-bold`}>{val.label}</div>
+                                                                                        </div>
+                                                                                    ))}
+                                                                                </div>
+                                                                            </div>
+                                                                        );
+                                                                    })}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </>
+                                    )}
                                 </>
                             )}
-                        </>
+                            {selectedClassId && <ClassDetailModal classId={selectedClassId} className={classes[selectedClassId]?.name} date={viewDate} onClose={() => setSelectedClassId(null)} premiumStatus={classes[selectedClassId]?.premium} />}
+                            {selectedReportStatus && (
+                                <StatusDetailModal 
+                                    statusKey={selectedReportStatus}
+                                    studentsList={reportStatusDetails[selectedReportStatus]}
+                                    onClose={() => setSelectedReportStatus(null)}
+                                />
+                            )}
+                        </div>
                     )}
-                    {selectedClassId && <ClassDetailModal classId={selectedClassId} className={classes[selectedClassId]?.name} date={viewDate} onClose={() => setSelectedClassId(null)} premiumStatus={classes[selectedClassId]?.premium} />}
-    
-                    {/* 3. เพิ่ม Modal สรุปสถานะรายบุคคล (แสดงเมื่อมีการคลิกที่กล่องสถานะ) */}
-                    {selectedReportStatus && (
-                        <StatusDetailModal 
-                            statusKey={selectedReportStatus}
-                            studentsList={reportStatusDetails[selectedReportStatus]}
-                            onClose={() => setSelectedReportStatus(null)}
-                        />
+
+                    {/* ======================= หมวด: รายงานสรุปสถิติ (Stats) ======================= */}
+                    {reportMode === 'stats' && (
+                        <div className="animate-in bg-white p-6 rounded-[2.5rem] shadow-xl border-2 border-primary/10">
+                            <h3 className="font-black text-gray-800 text-lg mb-2">ออกรายงานสถิติย้อนหลัง</h3>
+                            <p className="text-sm text-gray-500 mb-6">เลือกห้องและช่วงเดือนที่ต้องการ ระบบจะสร้างไฟล์ Excel แยกตามเดือนและมีสรุปรวม</p>
+                            
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-bold text-gray-600 mb-1 ml-2">เลือกห้องเรียน <span className="text-red-500">*</span></label>
+                                    <div className="relative">
+                                        <select 
+                                            value={statClassId} 
+                                            onChange={e => setStatClassId(e.target.value)} 
+                                            className="w-full p-4 pl-12 rounded-3xl bg-gray-50 border border-gray-100 font-bold text-primary shadow-inner appearance-none outline-none focus:ring-2 focus:ring-primary/20"
+                                        >
+                                            <option value="">-- กรุณาเลือกห้องเรียน --</option>
+                                            {Object.entries(classes).sort((a,b) => a[1].name.localeCompare(b[1].name)).map(([id, c]) => (
+                                                <option key={id} value={id}>{c.name}</option>
+                                            ))}
+                                        </select>
+                                        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><Icons.Home /></div>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label className="block text-[12px] font-bold text-gray-500 mb-1 ml-2">ตั้งแต่เดือน</label>
+                                        <input 
+                                            type="month" 
+                                            value={statStartMonth} 
+                                            onChange={e => setStatStartMonth(e.target.value)}
+                                            className="w-full p-3 rounded-2xl bg-gray-50 border border-gray-100 font-bold text-gray-700 shadow-inner outline-none focus:ring-2 focus:ring-primary/20 text-sm"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[12px] font-bold text-gray-500 mb-1 ml-2">ถึงเดือน</label>
+                                        <input 
+                                            type="month" 
+                                            value={statEndMonth} 
+                                            onChange={e => setStatEndMonth(e.target.value)}
+                                            className="w-full p-3 rounded-2xl bg-gray-50 border border-gray-100 font-bold text-gray-700 shadow-inner outline-none focus:ring-2 focus:ring-primary/20 text-sm"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="pt-6">
+                                    <button 
+                                        onClick={generateStatsExcel}
+                                        disabled={isExporting}
+                                        className={`w-full py-4 rounded-3xl font-bold flex items-center justify-center gap-3 shadow-lg transition-transform ${isExporting ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-[#1fb0ff] text-white active:scale-95'}`}
+                                    >
+                                        {isExporting ? <Icons.Loader /> : <Icons.FileExcel />} 
+                                        {isExporting ? 'กำลังสร้างไฟล์ Excel...' : 'Export Report (XLSX)'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     )}
                 </div>
             );
         };
 
-        const SettingsView = ({ classes }) => {
+        const SettingsView = ({ classes, appSettings }) => {
             const [subView, setSubView] = useState('menu'); // menu, class_mgmt, premium_mgmt
             const [selectedClassId, setSelectedClassId] = useState(null);
             const [showClassModal, setShowClassModal] = useState(false);
@@ -1284,7 +1573,7 @@
                     text: 'การล้างแคชจะช่วยแก้ปัญหาแอปไม่ยอมอัปเดต หรือค้าง หลังจากล้างแคชแล้วระบบจะรีเฟรชหน้าเว็บใหม่',
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonColor: '#E60050',
+                    confirmButtonColor: '#0084e2',
                     cancelButtonColor: '#d33',
                     confirmButtonText: 'ยืนยันล้างแคช',
                     cancelButtonText: 'ยกเลิก'
@@ -1337,7 +1626,7 @@
                         '<input id="swal-input2" type="password" class="swal2-input" placeholder="Password">',
                     focusConfirm: false,
                     showCancelButton: true,
-                    confirmButtonColor: '#E60050',
+                    confirmButtonColor: '#0084e2',
                     preConfirm: () => {
                         return [
                             document.getElementById('swal-input1').value,
@@ -1367,6 +1656,22 @@
                 }
             };
 
+            const saveTimeSettings = async (e) => {
+                e.preventDefault();
+                if (!window.FirebaseServices) return;
+                const { db, functions } = window.FirebaseServices;
+                const fd = new FormData(e.target);
+                try {
+                    await functions.set(functions.ref(db, 'settings/attendance'), {
+                        openTime: fd.get('openTime'),
+                        closeTime: fd.get('closeTime')
+                    });
+                    Swal.fire({ icon: 'success', title: 'บันทึกเวลาสำเร็จ', timer: 1500, showConfirmButton: false });
+                } catch (err) {
+                    Swal.fire('Error', 'ไม่สามารถบันทึกได้', 'error');
+                }
+            };
+
             const handleSaveClass = (e) => {
                 if (!window.FirebaseServices) return;
                 e.preventDefault();
@@ -1385,7 +1690,7 @@
                         icon: 'error',
                         title: 'ข้อมูลซ้ำซ้อน',
                         text: `ระดับชั้น ${level}/${room} มีอยู่ในระบบแล้ว`,
-                        confirmButtonColor: '#E60050'
+                        confirmButtonColor: '#0084e2'
                     });
                     return;
                 }
@@ -1406,7 +1711,7 @@
                     text: `คุณต้องการลบห้อง "${className}" และข้อมูลนักเรียนทั้งหมดในห้องนี้ใช่หรือไม่?`,
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonColor: '#E60050',
+                    confirmButtonColor: '#0084e2',
                     cancelButtonColor: '#d33',
                     confirmButtonText: 'ยืนยันการลบ',
                     cancelButtonText: 'ยกเลิก'
@@ -1450,11 +1755,11 @@
                             <button onClick={handleAdminLogin} className="w-full bg-white p-6 rounded-[2rem] flex items-center justify-between shadow-sm border border-gray-100 active:scale-95 transition-transform">
                                 <div className="flex items-center gap-4">
                                     <div className="w-12 h-12 bg-yellow-400/10 text-yellow-600 rounded-full flex items-center justify-center">
-                                        <Icons.Vip />
+                                        <Icons.Settings />
                                     </div>
                                     <div className="text-left">
-                                        <div className="font-bold text-gray-800 text-lg">สิทธิ์ Premium</div>
-                                        <div className="text-xs text-gray-400 font-medium uppercase tracking-widest">Premium Permissions</div>
+                                        <div className="font-bold text-gray-800 text-lg">ตั้งค่าระบบและสิทธิ์ใช้งาน</div>
+                                        <div className="text-xs text-gray-400 font-medium uppercase tracking-widest">Settings & Permissions</div>
                                     </div>
                                 </div>
                                 <Icons.Back className="rotate-180" />
@@ -1479,7 +1784,7 @@
                         <div className="mt-14 flex flex-col items-center justify-center opacity-50 select-none">
                             <img src={SCHOOL_LOGO} alt="School Logo" className="w-8 h-8 object-contain grayscale mb-2" />
                             <h3 className="text-[11px] font-black text-gray-500 tracking-widest uppercase">SK Class Check</h3>
-                            <p className="text-[9px] font-bold text-gray-400 mt-0.5 uppercase tracking-[0.2em]">Version 1.3.0</p>
+                            <p className="text-[9px] font-bold text-gray-400 mt-0.5 uppercase tracking-[0.2em]">Version 1.5.1</p>
                         </div>
                     </div>
                 );
@@ -1529,9 +1834,27 @@
                     <div className="p-6">
                         <div className="flex items-center gap-3 mb-6">
                             <button onClick={() => {setIsAdmin(false); setSubView('menu');}} className="p-2 -ml-2 text-gray-400"><Icons.Back /></button>
-                            <h2 className="text-2xl font-black text-gray-800">จัดการสิทธิ์ Premium</h2>
+                            <h2 className="text-2xl font-black text-gray-800">ตั้งค่าระบบและสิทธิ์ใช้งาน</h2>
                         </div>
                         <p className="text-xs text-gray-400 mb-6 font-medium">เปิด-ปิดความสามารถในการคัดลอกรายงานของแต่ละห้อง</p>
+                        <div className="bg-white p-5 rounded-[1.5rem] shadow-sm border border-gray-100 mb-6">
+                            <h3 className="font-bold text-gray-800 mb-3 text-sm flex items-center gap-2">
+                                <Icons.Calendar /> ตั้งเวลาเปิด-ปิดรับเช็กชื่อ
+                            </h3>
+                            <form onSubmit={saveTimeSettings} className="space-y-3">
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label className="text-[12px] text-gray-400 font-bold ml-1">เวลาเปิด</label>
+                                        <input name="openTime" type="time" defaultValue={appSettings?.openTime || '00:00'} className="w-full p-3 bg-gray-50 rounded-xl font-bold outline-none" required />
+                                    </div>
+                                    <div>
+                                        <label className="text-[12px] text-gray-400 font-bold ml-1">เวลาปิด</label>
+                                        <input name="closeTime" type="time" defaultValue={appSettings?.closeTime || '23:59'} className="w-full p-3 bg-gray-50 rounded-xl font-bold outline-none" required />
+                                    </div>
+                                </div>
+                                <button type="submit" className="w-full bg-[#0084e2] text-white py-3 rounded-xl font-bold text-sm active:scale-95 transition-transform">บันทึกเวลา</button>
+                            </form>
+                        </div>
                         <div className="space-y-3">
                             {Object.entries(classes).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([id, c]) => (
                                 <div key={id} className="bg-white p-2 rounded-[1.20rem] flex items-center justify-between shadow-sm border border-gray-100">
@@ -1717,6 +2040,7 @@
             const [classes, setClasses] = useState({});
             const [loading, setLoading] = useState(true);
             const [today, setToday] = useState(getLocalDateString());
+            const [appSettings, setAppSettings] = useState({ openTime: '00:00', closeTime: '23:59' });
 
             useEffect(() => {
                 if (window.FirebaseServices) setReady(true);
@@ -1733,6 +2057,9 @@
                                 setClasses(snap.val() || {});
                                 setTimeout(() => setLoading(false), 1500);
                             });
+                            functions.onValue(functions.ref(db, 'settings/attendance'), snap => {
+                                if (snap.val()) setAppSettings(snap.val());
+                            });
                         }
                     });
                 });
@@ -1745,7 +2072,7 @@
                         <div className="shining-effect"></div>
                     </div>
                     <h2 className="text-2xl font-black tracking-tight text-center">SK CHECKER</h2>
-                    <p className="text-white/60 text-xs font-bold mt-2 uppercase tracking-[0.3em]">Version 1.3.0</p>
+                    <p className="text-white/60 text-xs font-bold mt-2 uppercase tracking-[0.3em]">Version 1.5.1</p>
                     <div className="mt-12 flex gap-1">
                         <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{animationDelay: '0ms'}}></div>
                         <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{animationDelay: '150ms'}}></div>
@@ -1758,9 +2085,9 @@
                 <div className="min-h-screen max-w-md mx-auto bg-gray-50 shadow-xl flex flex-col relative">
                     <div className="flex-1 content-area">
                         {activeTab === 'home' && <HomeView classes={classes} today={today} />}
-                        {activeTab === 'attendance' && <AttendanceView classes={classes} today={today} />}
+                        {activeTab === 'attendance' && <AttendanceView classes={classes} today={today} appSettings={appSettings} />}
                         {activeTab === 'report' && <ReportView classes={classes} today={today} />}
-                        {activeTab === 'settings' && <SettingsView classes={classes} />}
+                        {activeTab === 'settings' && <SettingsView classes={classes} appSettings={appSettings} />}
                     </div>
                     <nav className="fixed bottom-0 w-full max-w-md glass-nav border-t border-gray-100 flex h-20 items-center justify-around z-[70] shadow-lg rounded-t-[2.5rem] px-4">
                         <TabItem active={activeTab==='home'} onClick={()=>setActiveTab('home')} icon={<Icons.Home />} label="หน้าหลัก" />
