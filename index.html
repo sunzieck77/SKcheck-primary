@@ -29,9 +29,9 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#1fb0ff',
-                        'primary-light': '#1fb0ff',
-                        'primary-dark': '#0083b3',
+                        primary: 'rgb(var(--color-primary-rgb) / <alpha-value>)',
+                        'primary-light': 'rgb(var(--color-primary-light-rgb) / <alpha-value>)',
+                        'primary-dark': 'rgb(var(--color-primary-dark-rgb) / <alpha-value>)',
                         'success': '#22c55e'
                     },
                     animation: {
@@ -60,11 +60,144 @@
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
     <style>
+        :root {
+            --color-primary-rgb: 31 176 255;
+            --color-primary-light-rgb: 31 176 255;
+            --color-primary-dark-rgb: 0 131 179;
+            --body-bg: #f3f4f6;
+            --app-bg: #f9fafb;
+            --nav-bg: rgba(255, 255, 255, 0.9);
+            --nav-border: #f3f4f6;
+            --splash-start: #1fb0ff;
+            --splash-end: #0083b3;
+        }
+
+        html.theme-christmas {
+            --color-primary-rgb: 11 111 214;
+            --color-primary-light-rgb: 56 189 248;
+            --color-primary-dark-rgb: 7 61 130;
+            --body-bg: #d4e6f6;
+            --app-bg: #f1f8fe;
+            --nav-bg: rgba(250, 253, 255, 0.94);
+            --nav-border: rgba(212, 175, 55, 0.42);
+            --splash-start: #1B8CE6;
+            --splash-end: #07264D;
+        }
+
+        html.theme-christmas body {
+            background-image:
+                radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.88) 0%, transparent 40%),
+                radial-gradient(circle at 86% 18%, rgba(253, 230, 138, 0.3) 0%, transparent 36%),
+                radial-gradient(circle at 84% 84%, rgba(11, 111, 214, 0.16) 0%, transparent 46%),
+                radial-gradient(circle at 16% 86%, rgba(15, 118, 110, 0.1) 0%, transparent 42%);
+            background-attachment: fixed;
+        }
+
+        html.theme-christmas .app-shell {
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(253, 230, 138, 0.14) 0%, transparent 32%),
+                linear-gradient(180deg, #e5f2fd 0%, #f8fbff 36%, #eef6fd 100%);
+            box-shadow: 0 24px 60px -15px rgba(7, 45, 96, 0.22), 0 0 0 1px rgba(212, 175, 55, 0.28);
+        }
+
+        html.theme-christmas .glass-nav {
+            box-shadow: 0 -10px 28px -10px rgba(7, 45, 96, 0.14), 0 -1px 0 rgba(212, 175, 55, 0.35);
+        }
+
+        html.theme-christmas .splash-gradient {
+            background: radial-gradient(circle at 50% 24%, #1B8CE6 0%, #0C4A8A 48%, #07264D 100%);
+        }
+
+        .xmas-card {
+            background: linear-gradient(180deg, #ffffff 0%, #fafdff 100%);
+            border-color: rgba(212, 175, 55, 0.36) !important;
+            box-shadow: 0 14px 32px -14px rgba(7, 45, 96, 0.15), 0 4px 12px -4px rgba(11, 111, 214, 0.08);
+        }
+
+        .xmas-room-checked {
+            background: linear-gradient(135deg, #0F766E 0%, #0B5560 56%, #073844 100%);
+            border-color: rgba(234, 197, 94, 0.58) !important;
+            box-shadow: 0 12px 26px -12px rgba(7, 56, 68, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+
+        .xmas-room-unchecked {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(232, 244, 255, 0.92) 100%);
+            border-color: rgba(173, 206, 236, 0.8) !important;
+            box-shadow: 0 4px 12px -6px rgba(7, 45, 96, 0.09);
+        }
+
+        .xmas-sapphire-grad {
+            background: linear-gradient(135deg, #1280EB 0%, #0A59BA 60%, #073D87 100%);
+            box-shadow: 0 10px 24px -10px rgba(10, 89, 186, 0.48), inset 0 1px 0 rgba(255, 238, 196, 0.3);
+        }
+
+        .xmas-winter-banner {
+            background: linear-gradient(135deg, #0D56A6 0%, #093E7A 58%, #062852 100%);
+            box-shadow: 0 12px 26px -12px rgba(6, 40, 82, 0.45), inset 0 1px 0 rgba(253, 230, 138, 0.24);
+        }
+
+        .xmas-pill-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .xmas-pill-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -130%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 250, 225, 0.45), transparent);
+            transform: skewX(-24deg);
+            animation: xmasSweep 5.5s ease-in-out infinite;
+        }
+
+        @keyframes xmasSweep {
+            0%, 62% { left: -130%; }
+            100% { left: 165%; }
+        }
+
+        @keyframes xmasTwinkle {
+            0%, 100% { opacity: 0.58; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes xmasSway {
+            0%, 100% { transform: rotate(-2.2deg); }
+            50% { transform: rotate(2.2deg); }
+        }
+
+        .xmas-bulb {
+            animation: xmasTwinkle 3.2s ease-in-out infinite;
+        }
+
+        .xmas-bauble {
+            transform-box: fill-box;
+            transform-origin: top center;
+            animation: xmasSway 4.8s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .xmas-bulb, .xmas-bauble, .xmas-pill-shimmer::after {
+                animation: none;
+            }
+            .xmas-bulb {
+                opacity: 0.9;
+            }
+        }
+
         body { 
             font-family: 'Sarabun', sans-serif; 
-            background-color: #f3f4f6; 
+            background-color: var(--body-bg); 
             -webkit-tap-highlight-color: transparent; 
             overflow-x: hidden;
+            transition: background-color 0.35s ease;
+        }
+
+        .app-shell {
+            background-color: var(--app-bg);
+            transition: background-color 0.35s ease;
         }
 
         /* Hide Scrollbar */
@@ -77,7 +210,12 @@
             -ms-overflow-style: none !important;
         }
 
-        .glass-nav { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); }
+        .glass-nav { 
+            background: var(--nav-bg); 
+            border-top-color: var(--nav-border);
+            backdrop-filter: blur(12px); 
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
         .modal-overlay { background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(6px); }
         .animate-in { animation: fadeIn 0.3s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -119,9 +257,20 @@
         }
 
         .splash-gradient {
-            background: linear-gradient(135deg, #1fb0ff 0%, #0083b3 100%);
+            background: linear-gradient(135deg, var(--splash-start) 0%, var(--splash-end) 100%);
+            transition: background 0.4s ease;
         }
     </style>
+    <script>
+        try {
+            const cachedTheme = JSON.parse(localStorage.getItem('sk_primary_theme_settings') || 'null');
+            if (cachedTheme && cachedTheme.christmas) {
+                document.documentElement.classList.add('theme-christmas');
+                const metaTheme = document.querySelector('meta[name="theme-color"]');
+                if (metaTheme) metaTheme.setAttribute('content', '#0B3B75');
+            }
+        } catch (e) {}
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -174,9 +323,430 @@
     </script>
 
     <script type="text/babel" data-presets="react-classic">
-        const { useState, useEffect, useMemo, useCallback } = React;
+        const { useState, useEffect, useMemo, useCallback, useRef } = React;
         const SCHOOL_LOGO = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSALx--APIlNcrPDzl7sIWS_1Pv_ThBQ2ooQg&s";
-        const HEADER_BG = "https://i.ibb.co/QFh7Y7B9/skcheck-primary-1-1.png";
+        const HEADER_BG = "https://res.cloudinary.com/f2aztwao/image/upload/v1797222897/skcheck-primary-1-1_vf5i52.png";
+        const getThemePrimaryColor = (isChristmas, fallback = '#0084e2') => (isChristmas ? '#0B6FD6' : fallback);
+
+        const SnowfallOverlay = ({ enabled }) => {
+            const canvasRef = useRef(null);
+
+            useEffect(() => {
+                if (!enabled) return;
+                const canvas = canvasRef.current;
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                let animationId = null;
+                let width = window.innerWidth;
+                let height = window.innerHeight;
+
+                const getTargetCount = (w) => (
+                    prefersReducedMotion
+                        ? 10
+                        : Math.min(44, Math.max(22, Math.floor(w / 22)))
+                );
+
+                // Pre-render dreamy radial snow puff sprite for silky 60fps
+                const puffSprite = document.createElement('canvas');
+                puffSprite.width = 24;
+                puffSprite.height = 24;
+                const pCtx = puffSprite.getContext('2d');
+                if (pCtx) {
+                    const grad = pCtx.createRadialGradient(12, 12, 0.5, 12, 12, 11.5);
+                    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+                    grad.addColorStop(0.38, 'rgba(246, 252, 255, 0.88)');
+                    grad.addColorStop(0.68, 'rgba(147, 197, 253, 0.38)');
+                    grad.addColorStop(1, 'rgba(147, 197, 253, 0)');
+                    pCtx.fillStyle = grad;
+                    pCtx.fillRect(0, 0, 24, 24);
+                }
+
+                const setupCanvas = () => {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                    width = window.innerWidth;
+                    height = window.innerHeight;
+                    canvas.width = Math.floor(width * dpr);
+                    canvas.height = Math.floor(height * dpr);
+                    canvas.style.width = `${width}px`;
+                    canvas.style.height = `${height}px`;
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                };
+
+                setupCanvas();
+
+                const createFlake = (randomY = true) => {
+                    const depth = 0.55 + Math.random() * 0.45;
+                    const roll = Math.random();
+                    const kind = roll < 0.28 ? 'crystal' : (roll < 0.38 ? 'sparkle' : 'puff');
+                    return {
+                        x: Math.random() * width,
+                        y: randomY ? Math.random() * height : -12 - Math.random() * 28,
+                        r: kind === 'crystal'
+                            ? (3.1 + Math.random() * 1.9) * depth
+                            : kind === 'sparkle'
+                                ? (2.0 + Math.random() * 1.2) * depth
+                                : (2.6 + Math.random() * 2.4) * depth,
+                        speedY: (0.3 + Math.random() * 0.44) * depth,
+                        driftX: (Math.random() - 0.5) * 0.18,
+                        swayAmp: (0.22 + Math.random() * 0.36) * depth,
+                        swaySpeed: 0.006 + Math.random() * 0.01,
+                        phase: Math.random() * Math.PI * 2,
+                        twinklePhase: Math.random() * Math.PI * 2,
+                        twinkleSpeed: 0.025 + Math.random() * 0.025,
+                        rot: Math.random() * Math.PI,
+                        rotSpeed: (Math.random() - 0.5) * 0.009,
+                        alpha: (0.52 + Math.random() * 0.34) * depth,
+                        kind
+                    };
+                };
+
+                let flakes = Array.from({ length: getTargetCount(width) }, () => createFlake(true));
+
+                const drawCrystal = (f, alpha) => {
+                    ctx.save();
+                    ctx.translate(f.x, f.y);
+                    ctx.rotate(f.rot);
+                    ctx.lineCap = 'round';
+                    const arm = f.r;
+                    const bPos = arm * 0.58;
+                    const bLen = arm * 0.28;
+
+                    const strokeStar = (color, lw) => {
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = lw;
+                        for (let i = 0; i < 6; i++) {
+                            ctx.beginPath();
+                            ctx.moveTo(0, 0);
+                            ctx.lineTo(arm, 0);
+                            ctx.moveTo(bPos, 0);
+                            ctx.lineTo(bPos + bLen * 0.72, -bLen * 0.72);
+                            ctx.moveTo(bPos, 0);
+                            ctx.lineTo(bPos + bLen * 0.72, bLen * 0.72);
+                            ctx.stroke();
+                            ctx.rotate(Math.PI / 3);
+                        }
+                    };
+
+                    strokeStar(`rgba(96, 165, 250, ${alpha * 0.48})`, 1.85);
+                    strokeStar(`rgba(255, 255, 255, ${Math.min(0.96, alpha * 1.1)})`, 0.95);
+                    ctx.restore();
+                };
+
+                const drawSparkle = (f, alpha) => {
+                    const pulse = 0.55 + 0.45 * Math.sin(f.twinklePhase);
+                    const a = alpha * pulse * 0.85;
+                    ctx.save();
+                    ctx.translate(f.x, f.y);
+                    ctx.fillStyle = `rgba(218, 175, 55, ${a * 0.36})`;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, f.r * 1.35, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = `rgba(254, 243, 199, ${a})`;
+                    ctx.beginPath();
+                    const r = f.r * 1.25;
+                    const inner = r * 0.28;
+                    for (let i = 0; i < 8; i++) {
+                        const rad = i % 2 === 0 ? r : inner;
+                        const ang = (i * Math.PI) / 4;
+                        if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                        else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                };
+
+                const drawFrame = (dt) => {
+                    ctx.clearRect(0, 0, width, height);
+                    for (let i = 0; i < flakes.length; i++) {
+                        const f = flakes[i];
+                        if (!prefersReducedMotion) {
+                            f.phase += f.swaySpeed * dt;
+                            f.twinklePhase += f.twinkleSpeed * dt;
+                            f.y += f.speedY * dt;
+                            f.x += (f.driftX + Math.sin(f.phase) * f.swayAmp) * dt;
+                            f.rot += f.rotSpeed * dt;
+
+                            if (f.y > height + 16) {
+                                flakes[i] = createFlake(false);
+                                continue;
+                            }
+                            if (f.x > width + 16) f.x = -16;
+                            else if (f.x < -16) f.x = width + 16;
+                        }
+
+                        const topFade = Math.min(1, Math.max(0, (f.y + 12) / 40));
+                        const bottomFade = Math.min(1, Math.max(0, (height - f.y + 10) / 64));
+                        const alpha = f.alpha * topFade * bottomFade;
+                        if (alpha <= 0.02) continue;
+
+                        if (f.kind === 'crystal') {
+                            drawCrystal(f, alpha);
+                        } else if (f.kind === 'sparkle') {
+                            drawSparkle(f, alpha);
+                        } else {
+                            ctx.save();
+                            ctx.globalAlpha = Math.min(0.92, alpha);
+                            const size = f.r * 2.4;
+                            ctx.drawImage(puffSprite, f.x - size / 2, f.y - size / 2, size, size);
+                            ctx.restore();
+                        }
+                    }
+                };
+
+                const handleResize = () => {
+                    const prevWidth = width || 1;
+                    setupCanvas();
+                    const scaleX = width / prevWidth;
+                    flakes.forEach(f => { f.x = Math.min(width, Math.max(0, f.x * scaleX)); });
+                    const targetCount = getTargetCount(width);
+                    if (flakes.length < targetCount) {
+                        while (flakes.length < targetCount) flakes.push(createFlake(true));
+                    } else if (flakes.length > targetCount) {
+                        flakes.length = targetCount;
+                    }
+                    if (prefersReducedMotion) drawFrame(0);
+                };
+
+                if (prefersReducedMotion) {
+                    drawFrame(0);
+                    window.addEventListener('resize', handleResize);
+                    return () => window.removeEventListener('resize', handleResize);
+                }
+
+                let lastTime = performance.now();
+                const loop = (now) => {
+                    if (!document.hidden) {
+                        const dt = Math.min((now - lastTime) / 16.67, 2.5);
+                        drawFrame(dt);
+                    }
+                    lastTime = now;
+                    animationId = requestAnimationFrame(loop);
+                };
+
+                const handleVisibility = () => {
+                    if (!document.hidden) lastTime = performance.now();
+                };
+
+                window.addEventListener('resize', handleResize);
+                document.addEventListener('visibilitychange', handleVisibility);
+                animationId = requestAnimationFrame(loop);
+
+                return () => {
+                    if (animationId) cancelAnimationFrame(animationId);
+                    window.removeEventListener('resize', handleResize);
+                    document.removeEventListener('visibilitychange', handleVisibility);
+                };
+            }, [enabled]);
+
+            if (!enabled) return null;
+            return (
+                <canvas
+                    ref={canvasRef}
+                    aria-hidden="true"
+                    className="fixed inset-0 pointer-events-none z-[60]"
+                />
+            );
+        };
+
+        const FestiveGarland = () => {
+            const bulbs = [
+                { cx: 28, wy: 11.4, fill: '#FEF08A', glow: '#FDE047', delay: '0s' },
+                { cx: 56, wy: 14.5, fill: '#BAE6FD', glow: '#38BDF8', delay: '0.55s' },
+                { cx: 84, wy: 12.6, fill: '#FFFBEB', glow: '#FDE68A', delay: '1.1s' },
+                { cx: 140, wy: 12.8, fill: '#FCA5A5', glow: '#EF4444', delay: '0.25s' },
+                { cx: 168, wy: 15.0, fill: '#FEF08A', glow: '#FBBF24', delay: '0.85s' },
+                { cx: 196, wy: 12.8, fill: '#BAE6FD', glow: '#38BDF8', delay: '1.4s' },
+                { cx: 252, wy: 12.8, fill: '#FFFBEB', glow: '#FDE68A', delay: '0.4s' },
+                { cx: 280, wy: 15.0, fill: '#FEF08A', glow: '#FBBF24', delay: '1.0s' },
+                { cx: 308, wy: 12.8, fill: '#FCA5A5', glow: '#EF4444', delay: '1.55s' },
+                { cx: 364, wy: 12.6, fill: '#BAE6FD', glow: '#38BDF8', delay: '0.3s' },
+                { cx: 392, wy: 14.5, fill: '#FEF08A', glow: '#FBBF24', delay: '0.9s' },
+                { cx: 420, wy: 11.4, fill: '#FFFBEB', glow: '#FDE68A', delay: '1.35s' }
+            ];
+            return (
+                <svg
+                    viewBox="0 0 448 54"
+                    preserveAspectRatio="xMidYMin slice"
+                    aria-hidden="true"
+                    className="absolute top-0 left-0 right-0 w-full h-[54px] pointer-events-none z-10"
+                >
+                    <defs>
+                        <radialGradient id="baubleIceBlue" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stopColor="#7DD3FC" />
+                            <stop offset="55%" stopColor="#0284C7" />
+                            <stop offset="100%" stopColor="#0C4A6E" />
+                        </radialGradient>
+                        <radialGradient id="baubleGoldPrimary" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stopColor="#FFF7CC" />
+                            <stop offset="55%" stopColor="#E5B842" />
+                            <stop offset="100%" stopColor="#9C7218" />
+                        </radialGradient>
+                    </defs>
+
+                    {/* Frosted winter evergreen pine bough */}
+                    <path
+                        d="M0,4 Q56,24 112,6 Q168,24 224,6 Q280,24 336,6 Q392,24 448,4"
+                        fill="none"
+                        stroke="#092E33"
+                        strokeWidth="7"
+                        strokeLinecap="round"
+                        opacity="0.88"
+                    />
+                    <path
+                        d="M0,4 Q56,24 112,6 Q168,24 224,6 Q280,24 336,6 Q392,24 448,4"
+                        fill="none"
+                        stroke="#14746F"
+                        strokeWidth="4.2"
+                        strokeDasharray="2 3.5"
+                        strokeLinecap="round"
+                    />
+                    <path
+                        d="M0,4 Q56,24 112,6 Q168,24 224,6 Q280,24 336,6 Q392,24 448,4"
+                        fill="none"
+                        stroke="rgba(224, 242, 254, 0.55)"
+                        strokeWidth="1.2"
+                        strokeDasharray="4 8"
+                    />
+
+                    {/* Hanging frosted sapphire-ice bauble at x=112 */}
+                    <g className="xmas-bauble" style={{ animationDelay: '0s' }}>
+                        <line x1="112" y1="7" x2="112" y2="21" stroke="#FDE68A" strokeWidth="1" opacity="0.88" />
+                        <rect x="109.5" y="19.5" width="5" height="2.8" rx="1" fill="#E5B842" />
+                        <circle cx="112" cy="29.5" r="7.5" fill="url(#baubleIceBlue)" stroke="rgba(224,242,254,0.55)" strokeWidth="0.7" />
+                        <ellipse cx="109.5" cy="26.8" rx="2.2" ry="1.3" fill="#FFFFFF" opacity="0.58" transform="rotate(-25 109.5 26.8)" />
+                        <path d="M106 30.5 Q112 33.2 118 30.5" fill="none" stroke="#FDE68A" strokeWidth="0.85" opacity="0.75" />
+                    </g>
+
+                    {/* Hanging champagne-gold bauble at x=224 */}
+                    <g className="xmas-bauble" style={{ animationDelay: '1.6s' }}>
+                        <line x1="224" y1="7" x2="224" y2="19" stroke="#FDE68A" strokeWidth="1" opacity="0.88" />
+                        <rect x="221.8" y="17.8" width="4.4" height="2.4" rx="0.9" fill="#FFF3C4" />
+                        <circle cx="224" cy="26.5" r="6.4" fill="url(#baubleGoldPrimary)" stroke="rgba(255,255,255,0.48)" strokeWidth="0.7" />
+                        <ellipse cx="221.8" cy="24.2" rx="1.9" ry="1.1" fill="#FFFFFF" opacity="0.65" transform="rotate(-25 221.8 24.2)" />
+                    </g>
+
+                    {/* Classic red holly berry clusters at peaks */}
+                    {[112, 224, 336].map((px, i) => (
+                        <g key={i}>
+                            <circle cx={px - 2.3} cy="6.8" r="1.9" fill="#DC2626" />
+                            <circle cx={px + 2.3} cy="6.8" r="1.9" fill="#B91C1C" />
+                            <circle cx={px} cy="4.6" r="1.9" fill="#EF4444" />
+                            <circle cx={px - 0.5} cy="4.1" r="0.6" fill="#FFFFFF" opacity="0.72" />
+                        </g>
+                    ))}
+
+                    {/* Warm glowing fairy bulbs */}
+                    {bulbs.map((b, idx) => (
+                        <g key={idx} className="xmas-bulb" style={{ animationDelay: b.delay }}>
+                            <line x1={b.cx} y1={b.wy} x2={b.cx} y2={b.wy + 2.6} stroke="#092E33" strokeWidth="1.2" />
+                            <circle cx={b.cx} cy={b.wy + 4.8} r="8.5" fill={b.glow} opacity="0.16" />
+                            <circle cx={b.cx} cy={b.wy + 4.8} r="5.2" fill={b.fill} opacity="0.3" />
+                            <circle cx={b.cx} cy={b.wy + 4.8} r="2.7" fill={b.fill} />
+                            <circle cx={b.cx - 0.7} cy={b.wy + 4.0} r="0.9" fill="#FFFFFF" opacity="0.9" />
+                        </g>
+                    ))}
+                </svg>
+            );
+        };
+
+        const FestiveTopBar = () => (
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0B5ED7] via-[#E5B842] to-[#D92B4B] pointer-events-none"></div>
+        );
+
+        const HollySprig = ({ className = "w-11 h-7" }) => (
+            <svg viewBox="0 0 60 36" aria-hidden="true" className={`pointer-events-none ${className}`}>
+                <path d="M28 19 C19 10, 8 10, 3 16 C9 19, 12 24, 10 29 C18 27, 24 24, 28 19 Z" fill="#0F766E" />
+                <path d="M28 19 C20 15, 12 15, 5 17" fill="none" stroke="#99F6E4" strokeWidth="1" opacity="0.45" />
+                <path d="M31 19 C40 9, 51 9, 57 15 C51 18, 48 23, 50 28 C42 26, 36 24, 31 19 Z" fill="#165B33" />
+                <path d="M31 19 C39 14, 47 14, 54 16" fill="none" stroke="#6EE7B7" strokeWidth="1" opacity="0.45" />
+                <circle cx="26.5" cy="21" r="3.6" fill="#C41E3A" />
+                <circle cx="33.2" cy="21" r="3.6" fill="#9B1B30" />
+                <circle cx="29.8" cy="16.5" r="3.8" fill="#E11D48" />
+                <circle cx="28.7" cy="15.3" r="1.1" fill="#FFFFFF" opacity="0.72" />
+                <circle cx="25.5" cy="20" r="0.9" fill="#FFFFFF" opacity="0.55" />
+            </svg>
+        );
+
+        const FestiveMiniBanner = ({ title, subtitle, rightSlot }) => (
+            <div className="xmas-winter-banner rounded-[2rem] px-5 py-4 mb-6 text-white relative overflow-hidden border border-amber-200/40">
+                <div className="absolute -right-4 -top-4 opacity-15 pointer-events-none">
+                    <SnowflakeIcon className="w-20 h-20 text-sky-100" />
+                </div>
+                <div className="absolute right-14 bottom-1 opacity-15 pointer-events-none">
+                    <SnowflakeIcon className="w-9 h-9 text-amber-100" />
+                </div>
+                <div className="relative z-10 flex items-center justify-between gap-3">
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <span className="w-7 h-7 rounded-full bg-white/15 border border-amber-200/50 flex items-center justify-center text-amber-200 shrink-0">
+                                <SnowflakeIcon className="w-4 h-4" />
+                            </span>
+                            <h2 className="text-xl font-black tracking-tight">{title}</h2>
+                        </div>
+                        {subtitle && (
+                            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-200/90 mt-1 ml-9">
+                                {subtitle}
+                            </p>
+                        )}
+                    </div>
+                    {rightSlot}
+                </div>
+            </div>
+        );
+
+        const SnowflakeIcon = ({ className = "w-3.5 h-3.5" }) => (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+                <line x1="12" y1="2" x2="12" y2="22" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                <line x1="19.07" y1="4.93" x2="4.93" y2="19.07" />
+                <polyline points="9 4.5 12 7 15 4.5" />
+                <polyline points="9 19.5 12 17 15 19.5" />
+                <polyline points="4.5 9 7 12 4.5 15" />
+                <polyline points="19.5 9 17 12 19.5 15" />
+            </svg>
+        );
+
+        const SantaHatBadge = ({ className = "-top-2.5 -right-2 w-9 h-8", flip = false }) => (
+            <svg
+                viewBox="0 0 50 42"
+                aria-hidden="true"
+                className={`absolute pointer-events-none drop-shadow-lg z-20 ${className}`}
+                style={{ transform: flip ? 'scaleX(-1) rotate(16deg)' : 'rotate(16deg)' }}
+            >
+                <defs>
+                    <linearGradient id="santaRedPrimary" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#e62e4d" />
+                        <stop offset="65%" stopColor="#c41e3a" />
+                        <stop offset="100%" stopColor="#8c1127" />
+                    </linearGradient>
+                </defs>
+                <path
+                    d="M7 28 C11 7, 30 3, 41 18 C34 16.5, 30 19, 32 27 Z"
+                    fill="url(#santaRedPrimary)"
+                />
+                <path
+                    d="M12 24 C15 12, 24 9, 32 13"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.34)"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                />
+                <rect x="4" y="24.5" width="30.5" height="7.5" rx="3.75" fill="#FFFFFF" />
+                <circle cx="9.5" cy="28" r="3.4" fill="#FFFFFF" />
+                <circle cx="16.5" cy="28.3" r="3.6" fill="#FFFFFF" />
+                <circle cx="24" cy="28.2" r="3.6" fill="#FFFFFF" />
+                <circle cx="30" cy="28" r="3.3" fill="#FFFFFF" />
+                <rect x="6" y="29.8" width="26.5" height="1.8" rx="0.9" fill="#E5E7EB" opacity="0.7" />
+                <circle cx="42.5" cy="19.5" r="4.6" fill="#FFFFFF" />
+                <circle cx="41.4" cy="18.2" r="1.5" fill="#FFFDF8" />
+            </svg>
+        );
 
         const getLocalDateString = () => {
             const d = new Date();
@@ -226,7 +796,7 @@
             b: { label: 'ลากิจ', color: 'bg-purple-500', light: 'bg-purple-50', text: 'text-purple-600' }
         };
 
-        const ClassDetailModal = ({ classId, className, date, onClose, premiumStatus }) => {
+        const ClassDetailModal = ({ classId, className, date, onClose, premiumStatus, isChristmas }) => {
             const [data, setData] = useState({ students: [], attendance: {} });
             const [loading, setLoading] = useState(true);
 
@@ -263,7 +833,7 @@
                         icon: 'warning',
                         title: 'สิทธิ์ Premium เท่านั้น',
                         text: 'ห้องนี้ยังไม่ได้รับสิทธิ์ในการคัดลอกรายงาน กรุณาติดต่อผู้ดูแลระบบ',
-                        confirmButtonColor: '#1fb0ff'
+                        confirmButtonColor: getThemePrimaryColor(isChristmas, '#1fb0ff')
                     });
                     return;
                 }
@@ -346,7 +916,8 @@
 
             return (
                 <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-6 modal-overlay" onClick={onClose}>
-                    <div className="bg-white w-full max-w-md rounded-t-[2.5rem] sm:rounded-[2.5rem] h-[85vh] sm:h-auto sm:max-h-[85vh] flex flex-col animate-in overflow-hidden" onClick={e => e.stopPropagation()}>
+                    <div className={`bg-white w-full max-w-md rounded-t-[2.5rem] sm:rounded-[2.5rem] h-[85vh] sm:h-auto sm:max-h-[85vh] flex flex-col animate-in overflow-hidden relative ${isChristmas ? 'ring-1 ring-amber-200/70' : ''}`} onClick={e => e.stopPropagation()}>
+                        {isChristmas && <FestiveTopBar />}
                         <div className="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
                             <div>
                                 <h3 className="text-xl font-bold text-gray-800">สรุปข้อมูล {className}</h3>
@@ -421,7 +992,7 @@
                 </div>
             );
         };
-        const StatusDetailModal = ({ statusKey, studentsList, onClose }) => {
+        const StatusDetailModal = ({ statusKey, studentsList, onClose, isChristmas }) => {
             const statusInfo = STATUS_MAP[statusKey];
 
             // 1. จัดกลุ่มนักเรียนแยกตามรายห้องเรียน
@@ -442,7 +1013,8 @@
 
             return (
                 <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-6 modal-overlay" onClick={onClose}>
-                    <div className="bg-white w-full max-w-md rounded-t-[2.5rem] sm:rounded-[2.5rem] h-[85vh] sm:h-auto sm:max-h-[85vh] flex flex-col animate-in overflow-hidden" onClick={e => e.stopPropagation()}>
+                    <div className={`bg-white w-full max-w-md rounded-t-[2.5rem] sm:rounded-[2.5rem] h-[85vh] sm:h-auto sm:max-h-[85vh] flex flex-col animate-in overflow-hidden relative ${isChristmas ? 'ring-1 ring-amber-200/70' : ''}`} onClick={e => e.stopPropagation()}>
+                        {isChristmas && <FestiveTopBar />}
                         {/* Header ของ Modal */}
                         <div className="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
                             <div>
@@ -522,7 +1094,7 @@
             );
         };
 
-        const HomeView = ({ classes, today }) => {
+        const HomeView = ({ classes, today, isChristmas }) => {
             const levels = ["อ.1", "อ.2", "อ.3", "ป.1", "ป.2", "ป.3", "ป.4", "ป.5", "ป.6"];
             const [selectedClass, setSelectedClass] = useState(null);
             const [statusMap, setStatusMap] = useState({});
@@ -610,43 +1182,69 @@
 
             return (
                 <div className="p-0">
-                    <div className="relative w-full h-[180px] overflow-hidden">
+                    <div className={`relative w-full overflow-hidden transition-all duration-300 ${isChristmas ? 'h-[196px]' : 'h-[180px]'}`}>
                         <img 
                             src={HEADER_BG} 
                             alt="Sakolwittaya School Header" 
                             className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        {isChristmas ? (
+                            <div
+                                className="absolute inset-0"
+                                style={{
+                                    background: 'linear-gradient(180deg, rgba(7, 34, 72, 0.56) 0%, rgba(14, 74, 138, 0.42) 44%, rgba(6, 30, 66, 0.93) 100%)'
+                                }}
+                            ></div>
+                        ) : (
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        )}
+                        {isChristmas && <FestiveGarland />}
+                        {isChristmas && (
+                            <div className="xmas-pill-shimmer absolute top-8 right-5 z-10 flex items-center gap-1.5 bg-[#083063]/85 backdrop-blur-md text-amber-100 px-3.5 py-1 rounded-full border border-amber-200/50 text-[11px] font-bold tracking-wider uppercase shadow-md">
+                                <i className="ri-sparkling-2-fill text-amber-300 text-[12px]"></i>
+                                <span>Merry Christmas</span>
+                            </div>
+                        )}
                         
                         <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-white">
-                            <div className="flex items-center gap-4">
-                                <div className="logo-container w-16 h-16 sm:w-14 sm:h-14 shrink-0 bg-white/90 shadow-lg border border-white/20 flex items-center justify-center">
-                                    <img 
-                                    src={SCHOOL_LOGO} 
-                                    alt="School Logo" 
-                                    className="w-[85%] h-[85%] object-contain"
-                                    />
+                            <div className="flex items-center gap-3.5">
+                                <div className="relative shrink-0">
+                                    {isChristmas && <SantaHatBadge flip className="-top-3.5 -left-2.5 w-9 h-8" />}
+                                    <div
+                                        className={`logo-container w-16 h-16 sm:w-14 sm:h-14 bg-white/95 shadow-lg border flex items-center justify-center ${isChristmas ? 'border-amber-200/80 ring-2 ring-sky-200/50' : 'border-white/20'}`}
+                                        style={isChristmas ? { boxShadow: '0 0 22px rgba(186, 230, 253, 0.42)' } : undefined}
+                                    >
+                                        <img 
+                                        src={SCHOOL_LOGO} 
+                                        alt="School Logo" 
+                                        className="w-[85%] h-[85%] object-contain"
+                                        />
+                                    </div>
                                 </div>
                                 <div>
                                     <h1 className="text-xl font-extrabold tracking-tighter leading-tight drop-shadow-md">โรงเรียนสกลวิทยา</h1>
-                                    <p className="text-[12px] uppercase font-bold tracking-[0.2em] opacity-90 drop-shadow-sm">SAKOLWITTAYA SCHOOL</p>
+                                    <p className={`text-[12px] uppercase font-bold tracking-[0.2em] drop-shadow-sm ${isChristmas ? 'text-sky-100/90' : 'opacity-90'}`}>SAKOLWITTAYA SCHOOL</p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2 bg-white/20 px-3 py-1.5 rounded-xl backdrop-blur-md border border-white/10 text-[14px] font-black uppercase">
-                                <Icons.Calendar />
+                            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl backdrop-blur-md border text-[14px] font-black uppercase ${isChristmas ? 'bg-[#072954]/60 border-amber-200/45 text-amber-50 shadow-sm' : 'bg-white/20 border-white/10'}`}>
+                                <span className={isChristmas ? 'text-amber-300' : ''}><Icons.Calendar /></span>
                                 <span>{formatDisplayDate(today)}</span>
                             </div>
                         </div>
                     </div>
 
                     <div className="p-6 -mt-8 relative z-10">
-                        <div className="bg-white rounded-[2.5rem] shadow-xl p-6 border border-gray-50 mb-8 animate-in">
+                        <div className={`rounded-[2.5rem] shadow-xl p-6 border mb-8 animate-in relative overflow-hidden ${isChristmas ? 'xmas-card' : 'bg-white border-gray-50'}`}>
+                            {isChristmas && <FestiveTopBar />}
                             <div className="flex justify-between items-start mb-6">
                                 <div>
-                                    <h2 className="text-lg font-black text-gray-800">ภาพรวมการมาเรียนวันนี้</h2>
-                                    <p className="text-[14px] text-gray-400 font-bold uppercase tracking-widest mt-0.5">Overall School Summary</p>
+                                    <div className="flex items-center gap-1.5">
+                                        <h2 className="text-lg font-black text-gray-800">ภาพรวมการมาเรียนวันนี้</h2>
+                                        {isChristmas && <HollySprig className="w-8 h-5 shrink-0" />}
+                                    </div>
+                                    <p className={`text-[13px] font-bold uppercase tracking-widest mt-0.5 ${isChristmas ? 'text-[#0B5ED7]/65' : 'text-gray-400'}`}>Overall School Summary</p>
                                 </div>
-                                <div className="bg-primary/10 text-primary px-3 py-1 rounded-full flex items-center gap-1.5">
+                                <div className={`px-3 py-1 rounded-full flex items-center gap-1.5 ${isChristmas ? 'bg-primary/10 text-primary border border-amber-300/50 shadow-sm' : 'bg-primary/10 text-primary'}`}>
                                     <Icons.UserGroup />
                                     <span className="text-sm font-black">{schoolSummary.total}</span>
                                 </div>
@@ -657,7 +1255,7 @@
                                     <div 
                                         key={key} 
                                         onClick={() => setSelectedOverviewStatus(key)}
-                                        className={`${val.light} p-2 rounded-2xl text-center flex flex-col justify-center border border-white cursor-pointer hover:shadow-md transition-all active:scale-95`}
+                                        className={`${val.light} p-2 rounded-2xl text-center flex flex-col justify-center border cursor-pointer hover:shadow-md transition-all active:scale-95 ${isChristmas ? 'border-amber-200/40 shadow-sm' : 'border-white'}`}
                                     >
                                         <div className={`${val.text} font-black text-lg`}>{schoolSummary.counts[key] || 0}</div>
                                         <div className={`${val.text} text-[12px] font-bold uppercase`}>{val.label}</div>
@@ -665,7 +1263,7 @@
                                 ))}
                             </div>
 
-                            <div className="mt-5 pt-5 border-t border-gray-50 flex items-center justify-between">
+                            <div className={`mt-5 pt-5 border-t flex items-center justify-between ${isChristmas ? 'border-sky-100' : 'border-gray-50'}`}>
                                 <div className="flex-1 mr-4">
                                     <div className="flex justify-between items-center mb-1.5 px-0.5">
                                         <span className="text-[12px] font-bold text-gray-400 uppercase tracking-wider">เช็กชื่อแล้ว</span>
@@ -673,9 +1271,9 @@
                                             {schoolSummary.total > 0 ? Math.round((schoolSummary.checked / schoolSummary.total) * 100) : 0}%
                                         </span>
                                     </div>
-                                    <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                                    <div className={`w-full h-2.5 rounded-full overflow-hidden ${isChristmas ? 'bg-[#e3effa]' : 'bg-gray-100'}`}>
                                         <div 
-                                            className="h-full bg-primary rounded-full transition-all duration-1000"
+                                            className={`h-full rounded-full transition-all duration-1000 ${isChristmas ? 'bg-gradient-to-r from-[#0B5ED7] via-[#22A8F5] to-[#E5B842]' : 'bg-primary'}`}
                                             style={{ width: `${schoolSummary.total > 0 ? (schoolSummary.checked / schoolSummary.total) * 100 : 0}%` }}
                                         ></div>
                                     </div>
@@ -694,7 +1292,7 @@
                                 
                                 {/* 2.1 เพิ่ม UI แถบตัวกรอง (Filter Dropdown) */}
                                 <div className="flex justify-end mb-2">
-                                    <div className="bg-white px-4 py-2 rounded-full shadow-sm border border-gray-100 flex items-center gap-2">
+                                    <div className={`px-4 py-2 rounded-full shadow-sm border flex items-center gap-2 ${isChristmas ? 'xmas-card' : 'bg-white border-gray-100'}`}>
                                         <i className="ri-filter-3-line text-primary"></i>
                                         <select 
                                             value={filterStatus}
@@ -726,7 +1324,15 @@
 
                                     return (
                                         <div key={level}>
-                                            <h3 className="text-xs font-black text-gray-300 mb-3 ml-2 flex items-center gap-2 uppercase tracking-[0.2em]">ระดับชั้น {level}</h3>
+                                            <h3 className={`text-xs font-black mb-3 ml-1 flex items-center gap-2 uppercase tracking-[0.2em] ${isChristmas ? 'text-[#0B4A8B]' : 'text-gray-300'}`}>
+                                                {isChristmas && (
+                                                    <span className="w-5 h-5 rounded-full bg-primary/10 border border-amber-300/60 flex items-center justify-center text-primary shrink-0">
+                                                        <SnowflakeIcon className="w-3 h-3" />
+                                                    </span>
+                                                )}
+                                                <span>ระดับชั้น {level}</span>
+                                                {isChristmas && <span className="flex-1 h-px bg-gradient-to-r from-amber-300/50 to-transparent ml-1"></span>}
+                                            </h3>
                                             <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-2">
                                                 {filteredClasses.sort((a,b)=>a.room-b.room).map(c => {
                                                     const checked = statusMap[c.id];
@@ -734,13 +1340,19 @@
                                                         <div 
                                                             key={c.id} 
                                                             onClick={() => checked && setSelectedClass(c.id)}
-                                                            className={`p-4 rounded-[2rem] border transition-all cursor-pointer h-24 flex flex-col justify-between ${checked ? 'bg-green-700/90 border-green-100 shadow-sm' : 'bg-gray-200 border-gray-100 opacity-60'}`}
+                                                            className={`p-4 rounded-[2rem] border transition-all cursor-pointer h-24 flex flex-col justify-between relative overflow-hidden ${checked ? (isChristmas ? 'xmas-room-checked' : 'bg-green-700/90 border-green-100 shadow-sm') : (isChristmas ? 'xmas-room-unchecked' : 'bg-gray-200 border-gray-100 opacity-60')}`}
                                                         >
-                                                            <div className="flex justify-between items-start">
-                                                                <div className={`font-black text-2xl ${checked ? 'text-white' : 'text-gray-500'}`}>{c.name}</div>
-                                                                {checked && <div className="text-white bg-green-700 w-10 h-10 rounded-full flex items-center justify-center scale-90"><Icons.Check /></div>}
+                                                            {checked && isChristmas && (
+                                                                <>
+                                                                    <div className="absolute -top-6 -left-6 w-20 h-20 rounded-full bg-sky-200/15 blur-md pointer-events-none"></div>
+                                                                    <SnowflakeIcon className="w-14 h-14 text-sky-100/15 absolute -bottom-3 -right-3 pointer-events-none" />
+                                                                </>
+                                                            )}
+                                                            <div className="flex justify-between items-start relative z-10">
+                                                                <div className={`font-black text-2xl ${checked ? 'text-white drop-shadow-sm' : (isChristmas ? 'text-[#486581]' : 'text-gray-500')}`}>{c.name}</div>
+                                                                {checked && <div className={`w-10 h-10 rounded-full flex items-center justify-center scale-90 ${isChristmas ? 'text-amber-100 bg-amber-300/20 border border-amber-200/60 shadow-inner' : 'text-white bg-green-700'}`}><Icons.Check /></div>}
                                                             </div>
-                                                            <div className={`text-[14px] truncate font-bold uppercase tracking-wider ${checked ? 'text-white' : 'text-gray-500'}`}>{c.teacher || 'ไม่มีระบุครู'}</div>
+                                                            <div className={`text-[14px] truncate font-bold uppercase tracking-wider relative z-10 ${checked ? (isChristmas ? 'text-sky-50/95' : 'text-white') : (isChristmas ? 'text-[#627d98]' : 'text-gray-500')}`}>{c.teacher || 'ไม่มีระบุครู'}</div>
                                                         </div>
                                                     );
                                                 })}
@@ -759,6 +1371,7 @@
                             date={today}
                             onClose={() => setSelectedClass(null)}
                             premiumStatus={classes[selectedClass]?.premium}
+                            isChristmas={isChristmas}
                         />
                     )}
                     {selectedOverviewStatus && (
@@ -766,13 +1379,14 @@
                             statusKey={selectedOverviewStatus}
                             studentsList={statusDetails[selectedOverviewStatus]}
                             onClose={() => setSelectedOverviewStatus(null)}
+                            isChristmas={isChristmas}
                         />
                     )}
                 </div>
             );
         };
 
-        const AttendanceView = ({ classes, today, appSettings }) => {
+        const AttendanceView = ({ classes, today, appSettings, isChristmas }) => {
             const [selClass, setSelClass] = useState('');
             const [students, setStudents] = useState([]);
             const [localAttendance, setLocalAttendance] = useState({});
@@ -896,20 +1510,28 @@
             if (isLocked) {
                 return (
                     <div className="p-6 h-full flex flex-col items-center justify-center text-center mt-20 animate-in">
-                        <div className="w-24 h-24 bg-gray-200 text-gray-400 rounded-full flex items-center justify-center mb-6 text-5xl shadow-inner border-4 border-white">
+                        <div className={`w-24 h-24 bg-gray-200 text-gray-400 rounded-full flex items-center justify-center mb-6 text-5xl shadow-inner border-4 border-white ${isChristmas ? 'ring-2 ring-amber-200/70' : ''}`}>
                             <i className="ri-lock-2-line"></i>
                         </div>
                         <h2 className="text-2xl font-black text-gray-800 mb-2">ระบบล็อกอยู่</h2>
-                        <p className="text-[#0084e2] text-[14px] font-bold bg-white px-5 py-3 rounded-2xl shadow-sm border border-gray-100">{lockMessage}</p>
+                        <p className={`text-[14px] font-bold bg-white px-5 py-3 rounded-2xl shadow-sm border ${isChristmas ? 'text-primary border-amber-200/70' : 'text-[#0084e2] border-gray-100'}`}>{lockMessage}</p>
                     </div>
                 );
             }
 
             return (
                 <div className="p-6 h-full flex flex-col">
-                    <h2 className="text-2xl font-black text-gray-800 mb-6">เช็กชื่อนักเรียน</h2>
+                    {isChristmas ? (
+                        <FestiveMiniBanner
+                            title="เช็กชื่อนักเรียน"
+                            subtitle="Merry Christmas • Attendance"
+                            rightSlot={<HollySprig className="w-10 h-6 shrink-0 drop-shadow-sm" />}
+                        />
+                    ) : (
+                        <h2 className="text-2xl font-black text-gray-800 mb-6">เช็กชื่อนักเรียน</h2>
+                    )}
                     <div className="relative mb-8">
-                        <select value={selClass} onChange={e=>setSelClass(e.target.value)} className="w-full p-5 pl-12 rounded-[2rem] bg-white border border-gray-100 font-bold text-primary shadow-sm appearance-none outline-none focus:ring-2 focus:ring-primary/10">
+                        <select value={selClass} onChange={e=>setSelClass(e.target.value)} className={`w-full p-5 pl-12 rounded-[2rem] border font-bold text-primary shadow-sm appearance-none outline-none focus:ring-2 focus:ring-primary/10 ${isChristmas ? 'xmas-card' : 'bg-white border-gray-100'}`}>
                             <option value="">-- เลือกห้องเรียน --</option>
                             {Object.entries(classes).map(([id, c]) => <option key={id} value={id}>{c.name}</option>)}
                         </select>
@@ -921,19 +1543,20 @@
                                 <div>
                                     <div className="space-y-6 mb-8">
                                         {students.map(s => (
-                                            <div key={s.id} className="bg-white rounded-3xl shadow-md border border-gray-100 overflow-hidden border-black/50">
+                                            <div key={s.id} className={`rounded-3xl shadow-md border overflow-hidden ${isChristmas ? 'xmas-card' : 'bg-white border-gray-100 border-black/50'}`}>
                                                 {/* Card Header - Colored Background */}
-                                                <div className="bg-[#0084e2] text-white p-3 flex items-center gap-3">
-                                                    <div className="w-8 h-8 bg-black/30 rounded-full flex items-center justify-center text-sm font-bold shadow-inner">
+                                                <div className={`${isChristmas ? 'xmas-sapphire-grad relative overflow-hidden' : 'bg-[#0084e2]'} text-white p-3.5 flex items-center gap-3`}>
+                                                    {isChristmas && <SnowflakeIcon className="w-11 h-11 text-sky-100/15 absolute -right-2 -top-2 pointer-events-none" />}
+                                                    <div className={`w-8 h-8 bg-black/25 rounded-full flex items-center justify-center text-sm font-bold shadow-inner relative z-10 ${isChristmas ? 'ring-1 ring-amber-200/60' : ''}`}>
                                                         {s.no}
                                                     </div>
-                                                    <div className="font-bold text-[15px] truncate flex-1">
+                                                    <div className="font-bold text-[15px] truncate flex-1 relative z-10">
                                                         {s.name} {s.nickname ? <span className="font-normal opacity-90">({s.nickname})</span> : <span className="font-normal opacity-90">(ไม่มีชื่อเล่น)</span>}
                                                     </div>
                                                 </div>
                                                 
                                                 {/* Card Body - Buttons and Input */}
-                                                <div className="p-4 pt-2 bg-white">
+                                                <div className="p-4 pt-3 bg-transparent">
                                                     <div className="grid grid-cols-5 gap-2 mb-3">
                                                         {Object.entries(STATUS_MAP).map(([key, val]) => {
                                                             const isSelected = localAttendance[s.id] === key;
@@ -968,7 +1591,7 @@
                                         ))}
                                     </div>
                                     <div className="pb-10">
-                                        <button onClick={saveToFirebase} disabled={!isComplete || saving} className={`w-full py-5 rounded-3xl font-bold flex items-center justify-center gap-3 shadow-lg ${isComplete && !saving ? 'bg-primary text-white' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`}>
+                                        <button onClick={saveToFirebase} disabled={!isComplete || saving} className={`w-full py-5 rounded-3xl font-bold flex items-center justify-center gap-3 shadow-lg transition-transform active:scale-95 ${isComplete && !saving ? (isChristmas ? 'xmas-sapphire-grad text-white border border-amber-200/45' : 'bg-primary text-white') : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`}>
                                             {saving ? <Icons.Loader /> : <Icons.Save />} {saving ? 'กำลังบันทึก...' : 'บันทึกข้อมูล'}
                                         </button>
                                     </div>
@@ -980,7 +1603,7 @@
             );
         };
 
-        const ReportView = ({ classes, today }) => {
+        const ReportView = ({ classes, today, isChristmas }) => {
             // State สำหรับจัดการโหมดรายงาน
             const [reportMode, setReportMode] = useState('daily'); // 'daily' หรือ 'stats'
 
@@ -1038,7 +1661,7 @@
                     text: `คุณต้องการลบข้อมูลทั้งหมดของวันที่ ${formatDisplayDate(viewDate)} ใช่หรือไม่?`,
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonColor: '#0084e2',
+                    confirmButtonColor: getThemePrimaryColor(isChristmas),
                     confirmButtonText: 'ยืนยันการลบ'
                 });
 
@@ -1319,26 +1942,42 @@
             return (
                 <div className="p-6">
                     {/* Header */}
-                    <div className="flex justify-between items-center mb-4">
-                        <h2 className="text-2xl font-black text-gray-800">รายงาน</h2>
-                        {reportMode === 'daily' && (
-                            <button onClick={deleteDayData} className="w-10 h-10 rounded-full bg-red-50 text-red-500 flex items-center justify-center active:scale-90 transition-transform">
-                                <Icons.Trash />
-                            </button>
-                        )}
-                    </div>
+                    {isChristmas ? (
+                        <FestiveMiniBanner
+                            title="รายงาน"
+                            subtitle="Merry Christmas • Analytics"
+                            rightSlot={
+                                reportMode === 'daily' ? (
+                                    <button onClick={deleteDayData} className="w-10 h-10 rounded-full bg-white/15 border border-amber-200/40 text-amber-100 flex items-center justify-center active:scale-90 transition-transform">
+                                        <Icons.Trash />
+                                    </button>
+                                ) : (
+                                    <HollySprig className="w-10 h-6 shrink-0 drop-shadow-sm" />
+                                )
+                            }
+                        />
+                    ) : (
+                        <div className="flex justify-between items-center mb-4">
+                            <h2 className="text-2xl font-black text-gray-800">รายงาน</h2>
+                            {reportMode === 'daily' && (
+                                <button onClick={deleteDayData} className="w-10 h-10 rounded-full bg-red-50 text-red-500 flex items-center justify-center active:scale-90 transition-transform">
+                                    <Icons.Trash />
+                                </button>
+                            )}
+                        </div>
+                    )}
 
                     {/* Category Menu (Tabs) */}
-                    <div className="flex bg-gray-200/50 p-1 rounded-full mb-6">
+                    <div className={`flex p-1 rounded-full mb-6 ${isChristmas ? 'bg-[#0B5ED7]/10 border border-amber-200/60' : 'bg-gray-200/50'}`}>
                         <button 
                             onClick={() => setReportMode('daily')} 
-                            className={`flex-1 py-3 text-sm font-bold rounded-full transition-all ${reportMode === 'daily' ? 'bg-white text-primary shadow-sm' : 'text-gray-500'}`}
+                            className={`flex-1 py-3 text-sm font-bold rounded-full transition-all ${reportMode === 'daily' ? 'bg-white text-primary shadow-sm' : (isChristmas ? 'text-[#0B4A8B]/80' : 'text-gray-500')}`}
                         >
                             รายงานย้อนหลัง
                         </button>
                         <button 
                             onClick={() => setReportMode('stats')} 
-                            className={`flex-1 py-3 text-sm font-bold rounded-full transition-all ${reportMode === 'stats' ? 'bg-white text-primary shadow-sm' : 'text-gray-500'}`}
+                            className={`flex-1 py-3 text-sm font-bold rounded-full transition-all ${reportMode === 'stats' ? 'bg-white text-primary shadow-sm' : (isChristmas ? 'text-[#0B4A8B]/80' : 'text-gray-500')}`}
                         >
                             รายงานสรุปสถิติ
                         </button>
@@ -1349,7 +1988,7 @@
                         <div className="animate-in">
                             <div className="space-y-3 mb-8">
                                 <div className="relative">
-                                    <input type="date" value={viewDate} onChange={e=>setViewDate(e.target.value)} className="w-full p-5 pl-12 rounded-[2rem] bg-white border border-gray-100 font-bold text-gray-700 shadow-sm appearance-none outline-none focus:ring-2 focus:ring-primary/10" />
+                                    <input type="date" value={viewDate} onChange={e=>setViewDate(e.target.value)} className={`w-full p-5 pl-12 rounded-[2rem] border font-bold text-gray-700 shadow-sm appearance-none outline-none focus:ring-2 focus:ring-primary/10 ${isChristmas ? 'xmas-card' : 'bg-white border-gray-100'}`} />
                                     <div className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"><Icons.Calendar /></div>
                                 </div>
                                 
@@ -1360,11 +1999,11 @@
                                             placeholder="ค้นหารายคน (ชื่อ หรือ รหัส)" 
                                             value={searchStudent}
                                             onChange={e => setSearchStudent(e.target.value)}
-                                            className="w-full p-4 pl-12 rounded-[2rem] bg-white border border-gray-100 font-bold text-gray-700 shadow-sm outline-none focus:ring-2 focus:ring-primary/10 text-sm"
+                                            className={`w-full p-4 pl-12 rounded-[2rem] border font-bold text-gray-700 shadow-sm outline-none focus:ring-2 focus:ring-primary/10 text-sm ${isChristmas ? 'xmas-card' : 'bg-white border-gray-100'}`}
                                         />
                                         <div className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"><Icons.UserGroup /></div>
                                     </div>
-                                    <button onClick={handleSearchStudent} className="bg-primary text-white px-6 rounded-[2rem] font-bold shadow-lg active:scale-95 transition-transform text-sm">ค้นหา</button>
+                                    <button onClick={handleSearchStudent} className={`text-white px-6 rounded-[2rem] font-bold shadow-lg active:scale-95 transition-transform text-sm ${isChristmas ? 'xmas-sapphire-grad border border-amber-200/45' : 'bg-primary'}`}>ค้นหา</button>
                                 </div>
                             </div>
 
@@ -1376,7 +2015,8 @@
                                                 <h3 className="font-black text-gray-800">ประวัติรายบุคคล</h3>
                                                 <button onClick={() => setPersonalReport(null)} className="text-xs text-primary font-bold">ดูรายงานภาพรวม</button>
                                             </div>
-                                            <div className="bg-white p-6 rounded-[2.5rem] shadow-xl border-2 border-primary/10 mb-8">
+                                            <div className={`p-6 rounded-[2.5rem] shadow-xl border-2 mb-8 relative overflow-hidden ${isChristmas ? 'xmas-card' : 'bg-white border-primary/10'}`}>
+                                                {isChristmas && <FestiveTopBar />}
                                                 <div className="flex justify-between items-start mb-6">
                                                     <div>
                                                         <div className="text-lg font-black text-primary">{personalReport.student.name}</div>
@@ -1409,9 +2049,13 @@
                                         </div>
                                     ) : (
                                         <>
-                                            <div className="bg-white p-6 rounded-[2.5rem] border-2 border-primary/10 shadow-xl mb-10">
+                                            <div className={`p-6 rounded-[2.5rem] border-2 shadow-xl mb-10 relative overflow-hidden ${isChristmas ? 'xmas-card' : 'bg-white border-primary/10'}`}>
+                                                {isChristmas && <FestiveTopBar />}
                                                 <div className="flex justify-between items-end mb-6">
-                                                    <h3 className="text-primary font-black text-lg">สรุปภาพรวมโรงเรียน</h3>
+                                                    <div className="flex items-center gap-1.5">
+                                                        <h3 className="text-primary font-black text-lg">สรุปภาพรวมโรงเรียน</h3>
+                                                        {isChristmas && <HollySprig className="w-8 h-5 shrink-0" />}
+                                                    </div>
                                                     <div className="text-right">
                                                         <div className="text-2xl font-black text-gray-800">{schoolSummary.totalStudents}</div>
                                                         <div className="text-[14px] text-gray-400 font-bold uppercase">คนทั้งหมด</div>
@@ -1422,7 +2066,7 @@
                                                         <div 
                                                             key={key} 
                                                             onClick={() => setSelectedReportStatus(key)}
-                                                            className={`${val.light} p-3 rounded-2xl text-center cursor-pointer hover:shadow-md transition-all active:scale-95 border border-white`}
+                                                            className={`${val.light} p-3 rounded-2xl text-center cursor-pointer hover:shadow-md transition-all active:scale-95 border ${isChristmas ? 'border-amber-200/40 shadow-sm' : 'border-white'}`}
                                                         >
                                                             <div className={`${val.text} font-black text-xl`}>{schoolSummary.summary[key]}</div>
                                                             <div className={`${val.text} text-[12px] font-bold`}>{val.label}</div>
@@ -1442,10 +2086,13 @@
                                                         <div key={level} className="space-y-2">
                                                             <button 
                                                                 onClick={() => toggleLevel(level)}
-                                                                className={`w-full flex items-center justify-between p-5 rounded-[2rem] bg-white border border-gray-100 shadow-sm font-black text-lg transition-all ${isOpen ? 'text-primary border-primary/20' : 'text-gray-700'}`}
+                                                                className={`w-full flex items-center justify-between p-5 rounded-[2rem] border shadow-sm font-black text-lg transition-all ${isChristmas ? `xmas-card ${isOpen ? 'text-primary' : 'text-[#0B4A8B]'}` : `bg-white border-gray-100 ${isOpen ? 'text-primary border-primary/20' : 'text-gray-700'}`}`}
                                                             >
-                                                                <span>ระดับชั้น {level}</span>
-                                                                <div className={isOpen ? 'text-primary' : 'text-gray-400'}>
+                                                                <span className="flex items-center gap-2.5">
+                                                                    {isChristmas && <SnowflakeIcon className="w-4 h-4 text-primary/80 shrink-0" />}
+                                                                    <span>ระดับชั้น {level}</span>
+                                                                </span>
+                                                                <div className={isOpen ? 'text-primary' : (isChristmas ? 'text-[#0B4A8B]/60' : 'text-gray-400')}>
                                                                     {isOpen ? <Icons.ArrowUp /> : <Icons.ArrowDown />}
                                                                 </div>
                                                             </button>
@@ -1486,12 +2133,13 @@
                                     )}
                                 </>
                             )}
-                            {selectedClassId && <ClassDetailModal classId={selectedClassId} className={classes[selectedClassId]?.name} date={viewDate} onClose={() => setSelectedClassId(null)} premiumStatus={classes[selectedClassId]?.premium} />}
+                            {selectedClassId && <ClassDetailModal classId={selectedClassId} className={classes[selectedClassId]?.name} date={viewDate} onClose={() => setSelectedClassId(null)} premiumStatus={classes[selectedClassId]?.premium} isChristmas={isChristmas} />}
                             {selectedReportStatus && (
                                 <StatusDetailModal 
                                     statusKey={selectedReportStatus}
                                     studentsList={reportStatusDetails[selectedReportStatus]}
                                     onClose={() => setSelectedReportStatus(null)}
+                                    isChristmas={isChristmas}
                                 />
                             )}
                         </div>
@@ -1499,8 +2147,12 @@
 
                     {/* ======================= หมวด: รายงานสรุปสถิติ (Stats) ======================= */}
                     {reportMode === 'stats' && (
-                        <div className="animate-in bg-white p-6 rounded-[2.5rem] shadow-xl border-2 border-primary/10">
-                            <h3 className="font-black text-gray-800 text-lg mb-2">ออกรายงานสถิติย้อนหลัง</h3>
+                        <div className={`animate-in p-6 rounded-[2.5rem] shadow-xl border-2 relative overflow-hidden ${isChristmas ? 'xmas-card' : 'bg-white border-primary/10'}`}>
+                            {isChristmas && <FestiveTopBar />}
+                            <div className="flex items-center gap-1.5 mb-2">
+                                <h3 className="font-black text-gray-800 text-lg">ออกรายงานสถิติย้อนหลัง</h3>
+                                {isChristmas && <HollySprig className="w-8 h-5 shrink-0" />}
+                            </div>
                             <p className="text-sm text-gray-500 mb-6">เลือกห้องและช่วงเดือนที่ต้องการ ระบบจะสร้างไฟล์ Excel แยกตามเดือนและมีสรุปรวม</p>
                             
                             <div className="space-y-4">
@@ -1546,7 +2198,7 @@
                                     <button 
                                         onClick={generateStatsExcel}
                                         disabled={isExporting}
-                                        className={`w-full py-4 rounded-3xl font-bold flex items-center justify-center gap-3 shadow-lg transition-transform ${isExporting ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-[#1fb0ff] text-white active:scale-95'}`}
+                                        className={`w-full py-4 rounded-3xl font-bold flex items-center justify-center gap-3 shadow-lg transition-transform ${isExporting ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : (isChristmas ? 'xmas-sapphire-grad text-white border border-amber-200/45 active:scale-95' : 'bg-primary text-white active:scale-95')}`}
                                     >
                                         {isExporting ? <Icons.Loader /> : <Icons.FileExcel />} 
                                         {isExporting ? 'กำลังสร้างไฟล์ Excel...' : 'Export Report (XLSX)'}
@@ -1559,12 +2211,14 @@
             );
         };
 
-        const SettingsView = ({ classes, appSettings }) => {
+        const SettingsView = ({ classes, appSettings, themeSettings, isChristmas }) => {
             const [subView, setSubView] = useState('menu'); // menu, class_mgmt, premium_mgmt
             const [selectedClassId, setSelectedClassId] = useState(null);
             const [showClassModal, setShowClassModal] = useState(false);
             const [editingClass, setEditingClass] = useState(null);
             const [isAdmin, setIsAdmin] = useState(false);
+            const [savingTheme, setSavingTheme] = useState(false);
+            const primaryHex = getThemePrimaryColor(isChristmas);
 
             // ฟังก์ชันสำหรับเคลียร์ Cache และ Service Worker
             const handleClearCache = async () => {
@@ -1573,7 +2227,7 @@
                     text: 'การล้างแคชจะช่วยแก้ปัญหาแอปไม่ยอมอัปเดต หรือค้าง หลังจากล้างแคชแล้วระบบจะรีเฟรชหน้าเว็บใหม่',
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonColor: '#0084e2',
+                    confirmButtonColor: primaryHex,
                     cancelButtonColor: '#d33',
                     confirmButtonText: 'ยืนยันล้างแคช',
                     cancelButtonText: 'ยกเลิก'
@@ -1626,7 +2280,7 @@
                         '<input id="swal-input2" type="password" class="swal2-input" placeholder="Password">',
                     focusConfirm: false,
                     showCancelButton: true,
-                    confirmButtonColor: '#0084e2',
+                    confirmButtonColor: primaryHex,
                     preConfirm: () => {
                         return [
                             document.getElementById('swal-input1').value,
@@ -1672,6 +2326,35 @@
                 }
             };
 
+            const updateThemeSettings = async (partial) => {
+                if (!isAdmin || !window.FirebaseServices || savingTheme) return;
+                setSavingTheme(true);
+                const { db, functions } = window.FirebaseServices;
+                const next = {
+                    christmas: partial.christmas !== undefined ? !!partial.christmas : !!themeSettings?.christmas,
+                    snow: partial.snow !== undefined ? !!partial.snow : (themeSettings?.snow !== undefined ? !!themeSettings.snow : true)
+                };
+                try {
+                    await functions.set(functions.ref(db, 'settings/theme'), next);
+                    const msg = partial.christmas !== undefined
+                        ? (next.christmas ? 'เปิดธีมคริสต์มาสทั้งโรงเรียนแล้ว' : 'กลับสู่ธีมปกติแล้ว')
+                        : (next.snow ? 'เปิดเอฟเฟกต์หิมะตกแล้ว' : 'ปิดเอฟเฟกต์หิมะตกแล้ว');
+                    Swal.fire({
+                        icon: 'success',
+                        title: msg,
+                        timer: 1400,
+                        showConfirmButton: false,
+                        toast: true,
+                        position: 'top-end'
+                    });
+                } catch (err) {
+                    console.error('Theme save error:', err);
+                    Swal.fire('Error', 'ไม่สามารถบันทึกการตั้งค่าธีมได้', 'error');
+                } finally {
+                    setSavingTheme(false);
+                }
+            };
+
             const handleSaveClass = (e) => {
                 if (!window.FirebaseServices) return;
                 e.preventDefault();
@@ -1690,7 +2373,7 @@
                         icon: 'error',
                         title: 'ข้อมูลซ้ำซ้อน',
                         text: `ระดับชั้น ${level}/${room} มีอยู่ในระบบแล้ว`,
-                        confirmButtonColor: '#0084e2'
+                        confirmButtonColor: primaryHex
                     });
                     return;
                 }
@@ -1711,7 +2394,7 @@
                     text: `คุณต้องการลบห้อง "${className}" และข้อมูลนักเรียนทั้งหมดในห้องนี้ใช่หรือไม่?`,
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonColor: '#0084e2',
+                    confirmButtonColor: primaryHex,
                     cancelButtonColor: '#d33',
                     confirmButtonText: 'ยืนยันการลบ',
                     cancelButtonText: 'ยกเลิก'
@@ -1732,14 +2415,22 @@
                 }
             };
 
-            if (selectedClassId) return <StudentView classId={selectedClassId} className={classes[selectedClassId]?.name} onBack={() => setSelectedClassId(null)} />;
+            if (selectedClassId) return <StudentView classId={selectedClassId} className={classes[selectedClassId]?.name} onBack={() => setSelectedClassId(null)} isChristmas={isChristmas} />;
 
             if (subView === 'menu') {
                 return (
                     <div className="p-6">
-                        <h2 className="text-2xl font-black text-gray-800 mb-8">ตั้งค่า</h2>
+                        {isChristmas ? (
+                            <FestiveMiniBanner
+                                title="ตั้งค่า"
+                                subtitle="Merry Christmas • Settings"
+                                rightSlot={<HollySprig className="w-10 h-6 shrink-0 drop-shadow-sm" />}
+                            />
+                        ) : (
+                            <h2 className="text-2xl font-black text-gray-800 mb-8">ตั้งค่า</h2>
+                        )}
                         <div className="space-y-4">
-                            <button onClick={() => setSubView('class_mgmt')} className="w-full bg-white p-6 rounded-[2rem] flex items-center justify-between shadow-sm border border-gray-100 active:scale-95 transition-transform">
+                            <button onClick={() => setSubView('class_mgmt')} className={`w-full p-6 rounded-[2rem] flex items-center justify-between shadow-sm border active:scale-95 transition-transform ${isChristmas ? 'xmas-card' : 'bg-white border-gray-100'}`}>
                                 <div className="flex items-center gap-4">
                                     <div className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center">
                                         <Icons.Home />
@@ -1752,9 +2443,9 @@
                                 <Icons.Back className="rotate-180" />
                             </button>
 
-                            <button onClick={handleAdminLogin} className="w-full bg-white p-6 rounded-[2rem] flex items-center justify-between shadow-sm border border-gray-100 active:scale-95 transition-transform">
+                            <button onClick={handleAdminLogin} className={`w-full p-6 rounded-[2rem] flex items-center justify-between shadow-sm border active:scale-95 transition-transform ${isChristmas ? 'xmas-card' : 'bg-white border-gray-100'}`}>
                                 <div className="flex items-center gap-4">
-                                    <div className="w-12 h-12 bg-yellow-400/10 text-yellow-600 rounded-full flex items-center justify-center">
+                                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${isChristmas ? 'bg-[#0F766E]/10 text-[#0F766E]' : 'bg-yellow-400/10 text-yellow-600'}`}>
                                         <Icons.Settings />
                                     </div>
                                     <div className="text-left">
@@ -1766,7 +2457,7 @@
                             </button>
 
                             {/* เพิ่มปุ่มเคลียร์แคชตรงนี้ */}
-                            <button onClick={handleClearCache} className="w-full bg-white p-6 rounded-[2rem] flex items-center justify-between shadow-sm border border-gray-100 active:scale-95 transition-transform">
+                            <button onClick={handleClearCache} className={`w-full p-6 rounded-[2rem] flex items-center justify-between shadow-sm border active:scale-95 transition-transform ${isChristmas ? 'xmas-card' : 'bg-white border-gray-100'}`}>
                                 <div className="flex items-center gap-4">
                                     <div className="w-12 h-12 bg-gray-100 text-gray-500 rounded-full flex items-center justify-center">
                                         {/* ใช้ไอคอนที่มีอยู่แล้ว หากไม่ได้เพิ่ม Icons.Refresh */}
@@ -1781,10 +2472,11 @@
                             </button>
                         </div>
 
-                        <div className="mt-14 flex flex-col items-center justify-center opacity-50 select-none">
+                        <div className="mt-14 flex flex-col items-center justify-center opacity-55 select-none">
                             <img src={SCHOOL_LOGO} alt="School Logo" className="w-8 h-8 object-contain grayscale mb-2" />
                             <h3 className="text-[11px] font-black text-gray-500 tracking-widest uppercase">SK Class Check</h3>
-                            <p className="text-[9px] font-bold text-gray-400 mt-0.5 uppercase tracking-[0.2em]">Version 1.5.1</p>
+                            <p className="text-[9px] font-bold text-gray-400 mt-0.5 uppercase tracking-[0.2em]">Version 1.5.6</p>
+                            {isChristmas && <p className="text-[10px] font-bold text-[#0B5ED7] mt-1 tracking-[0.22em] uppercase">✦ Merry Christmas ✦</p>}
                         </div>
                     </div>
                 );
@@ -1836,8 +2528,8 @@
                             <button onClick={() => {setIsAdmin(false); setSubView('menu');}} className="p-2 -ml-2 text-gray-400"><Icons.Back /></button>
                             <h2 className="text-2xl font-black text-gray-800">ตั้งค่าระบบและสิทธิ์ใช้งาน</h2>
                         </div>
-                        <p className="text-xs text-gray-400 mb-6 font-medium">เปิด-ปิดความสามารถในการคัดลอกรายงานของแต่ละห้อง</p>
-                        <div className="bg-white p-5 rounded-[1.5rem] shadow-sm border border-gray-100 mb-6">
+                        <p className="text-xs text-gray-400 mb-6 font-medium">จัดการเวลาเช็กชื่อ ธีมแอปพลิเคชันทั้งโรงเรียน และสิทธิ์ใช้งานของแต่ละห้อง</p>
+                        <div className={`p-5 rounded-[1.75rem] shadow-sm border mb-5 ${isChristmas ? 'xmas-card' : 'bg-white border-gray-100'}`}>
                             <h3 className="font-bold text-gray-800 mb-3 text-sm flex items-center gap-2">
                                 <Icons.Calendar /> ตั้งเวลาเปิด-ปิดรับเช็กชื่อ
                             </h3>
@@ -1852,9 +2544,64 @@
                                         <input name="closeTime" type="time" defaultValue={appSettings?.closeTime || '23:59'} className="w-full p-3 bg-gray-50 rounded-xl font-bold outline-none" required />
                                     </div>
                                 </div>
-                                <button type="submit" className="w-full bg-[#0084e2] text-white py-3 rounded-xl font-bold text-sm active:scale-95 transition-transform">บันทึกเวลา</button>
+                                <button type="submit" className={`w-full text-white py-3 rounded-xl font-bold text-sm active:scale-95 transition-transform ${isChristmas ? 'xmas-sapphire-grad border border-amber-200/40' : 'bg-[#0084e2]'}`}>บันทึกเวลา</button>
                             </form>
                         </div>
+
+                        <div className={`p-5 rounded-[1.75rem] shadow-sm border mb-6 transition-colors relative overflow-hidden ${isChristmas ? 'xmas-card' : 'bg-white border-gray-100'}`}>
+                            {isChristmas && <FestiveTopBar />}
+                            <div className="flex items-center justify-between mb-3">
+                                <h3 className="font-bold text-gray-800 text-sm flex items-center gap-2">
+                                    <span className={`w-7 h-7 rounded-full flex items-center justify-center ${isChristmas ? 'bg-[#0B5ED7] text-amber-200 shadow-sm' : 'bg-primary/10 text-primary'}`}>
+                                        <SnowflakeIcon className="w-4 h-4" />
+                                    </span>
+                                    <span>ธีมเทศกาลคริสต์มาส</span>
+                                    {isChristmas && <HollySprig className="w-7 h-4 shrink-0" />}
+                                </h3>
+                                <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${isChristmas ? 'bg-[#0B5ED7]/10 text-[#0B5ED7] border border-[#0B5ED7]/20' : 'bg-gray-100 text-gray-400'}`}>
+                                    {isChristmas ? 'เปิดใช้งานทั้งโรงเรียน' : 'ธีมปกติ'}
+                                </span>
+                            </div>
+                            <p className="text-[12px] text-gray-400 mb-3">ควบคุมได้เฉพาะผู้ดูแลระบบ (Admin) ซิงก์ธีมและหิมะไปยังทุกเครื่องทันทีผ่าน Firebase</p>
+
+                            <div className="divide-y divide-gray-100">
+                                <div className="py-2.5 flex items-center justify-between">
+                                    <div>
+                                        <div className="font-bold text-gray-700 text-sm">เปิดธีมคริสต์มาส</div>
+                                        <div className="text-[11px] text-gray-400">ปรับโทนสีฟ้าฤดูหนาว-ทอง และตกแต่งหัวเว็บ</div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        disabled={savingTheme}
+                                        onClick={() => updateThemeSettings({ christmas: !isChristmas })}
+                                        className="active:scale-90 transition-transform disabled:opacity-50"
+                                        aria-label="เปิดปิดธีมคริสต์มาส"
+                                    >
+                                        {isChristmas ? <Icons.ToggleOn /> : <Icons.ToggleOff />}
+                                    </button>
+                                </div>
+
+                                {isChristmas && (
+                                    <div className="pt-2.5 pb-1 flex items-center justify-between animate-in">
+                                        <div>
+                                            <div className="font-bold text-gray-700 text-sm">เอฟเฟกต์หิมะตก</div>
+                                            <div className="text-[11px] text-gray-400">หิมะตกเบาๆ สบายตา ไม่บังข้อความ</div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            disabled={savingTheme}
+                                            onClick={() => updateThemeSettings({ snow: !themeSettings?.snow })}
+                                            className="active:scale-90 transition-transform disabled:opacity-50"
+                                            aria-label="เปิดปิดเอฟเฟกต์หิมะตก"
+                                        >
+                                            {themeSettings?.snow ? <Icons.ToggleOn /> : <Icons.ToggleOff />}
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        <h3 className="text-xs font-bold text-gray-400 uppercase tracking-[0.15em] mb-3 ml-1">สิทธิ์คัดลอกรายงาน (Premium)</h3>
                         <div className="space-y-3">
                             {Object.entries(classes).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([id, c]) => (
                                 <div key={id} className="bg-white p-2 rounded-[1.20rem] flex items-center justify-between shadow-sm border border-gray-100">
@@ -1879,7 +2626,7 @@
 
             return null;
         };
-        const StudentView = ({ classId, className, onBack }) => {
+        const StudentView = ({ classId, className, onBack, isChristmas }) => {
             const [students, setStudents] = useState([]);
             const [showModal, setShowModal] = useState(false);
             const [editingStd, setEditingStd] = useState(null);
@@ -1934,7 +2681,7 @@
                     text: `คุณต้องการลบรายชื่อ "${stdName}" ใช่หรือไม่?`,
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonColor: '#1fb0ff',
+                    confirmButtonColor: getThemePrimaryColor(isChristmas, '#1fb0ff'),
                     cancelButtonColor: '#d33',
                     confirmButtonText: 'ยืนยัน',
                     cancelButtonText: 'ยกเลิก'
@@ -2041,6 +2788,28 @@
             const [loading, setLoading] = useState(true);
             const [today, setToday] = useState(getLocalDateString());
             const [appSettings, setAppSettings] = useState({ openTime: '00:00', closeTime: '23:59' });
+            const [themeSettings, setThemeSettings] = useState(() => {
+                try {
+                    const cached = localStorage.getItem('sk_primary_theme_settings');
+                    if (cached) {
+                        const parsed = JSON.parse(cached);
+                        return {
+                            christmas: !!parsed.christmas,
+                            snow: parsed.snow !== undefined ? !!parsed.snow : true
+                        };
+                    }
+                } catch (e) {}
+                return { christmas: false, snow: true };
+            });
+
+            const isChristmas = !!themeSettings.christmas;
+            const showSnow = isChristmas && themeSettings.snow !== false;
+
+            useEffect(() => {
+                document.documentElement.classList.toggle('theme-christmas', isChristmas);
+                const metaTheme = document.querySelector('meta[name="theme-color"]');
+                if (metaTheme) metaTheme.setAttribute('content', isChristmas ? '#0B3B75' : '#1fb0ff');
+            }, [isChristmas]);
 
             useEffect(() => {
                 if (window.FirebaseServices) setReady(true);
@@ -2060,20 +2829,51 @@
                             functions.onValue(functions.ref(db, 'settings/attendance'), snap => {
                                 if (snap.val()) setAppSettings(snap.val());
                             });
+                            functions.onValue(functions.ref(db, 'settings/theme'), snap => {
+                                const val = snap.val();
+                                const next = val
+                                    ? { christmas: !!val.christmas, snow: val.snow !== undefined ? !!val.snow : true }
+                                    : { christmas: false, snow: true };
+                                setThemeSettings(next);
+                                try {
+                                    localStorage.setItem('sk_primary_theme_settings', JSON.stringify(next));
+                                } catch (e) {}
+                            });
                         }
                     });
                 });
             }, [ready]);
 
             if (loading) return (
-                <div className="min-h-screen splash-gradient flex flex-col items-center justify-center p-6 text-white overflow-hidden">
-                    <div className="logo-container w-32 h-32 bg-white shadow-2xl p-1 mb-6 animate-pulse-slow">
-                        <img src={SCHOOL_LOGO} alt="School Logo" className="w-full h-full object-contain rounded-full" />
-                        <div className="shining-effect"></div>
+                <div className="min-h-screen splash-gradient flex flex-col items-center justify-center p-6 text-white overflow-hidden relative">
+                    <SnowfallOverlay enabled={showSnow} />
+                    {isChristmas && (
+                        <>
+                            <div className="absolute top-16 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-sky-200/20 blur-3xl pointer-events-none"></div>
+                            <svg viewBox="0 0 448 80" preserveAspectRatio="none" aria-hidden="true" className="absolute bottom-0 left-0 right-0 w-full h-16 pointer-events-none opacity-25">
+                                <path d="M0,46 Q112,12 224,38 T448,26 L448,80 L0,80 Z" fill="#FFFFFF" />
+                            </svg>
+                        </>
+                    )}
+                    <div className="relative mb-6 z-10">
+                        {isChristmas && <SantaHatBadge className="-top-4 -right-3 w-12 h-10" />}
+                        <div
+                            className={`logo-container w-32 h-32 bg-white shadow-2xl p-1 animate-pulse-slow ${isChristmas ? 'ring-4 ring-amber-200/55' : ''}`}
+                            style={isChristmas ? { boxShadow: '0 0 42px rgba(186, 230, 253, 0.42)' } : undefined}
+                        >
+                            <img src={SCHOOL_LOGO} alt="School Logo" className="w-full h-full object-contain rounded-full" />
+                            <div className="shining-effect"></div>
+                        </div>
                     </div>
-                    <h2 className="text-2xl font-black tracking-tight text-center">SK CHECKER</h2>
-                    <p className="text-white/60 text-xs font-bold mt-2 uppercase tracking-[0.3em]">Version 1.5.1</p>
-                    <div className="mt-12 flex gap-1">
+                    <h2 className="text-2xl font-black tracking-tight text-center relative z-10 drop-shadow-sm">SK CHECKER</h2>
+                    {isChristmas && (
+                        <div className="xmas-pill-shimmer mt-2.5 inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-amber-200/50 text-amber-100 text-[11px] font-bold tracking-[0.22em] uppercase relative z-10 shadow-md">
+                            <i className="ri-sparkling-2-fill text-amber-300 text-[12px]"></i>
+                            <span>Merry Christmas</span>
+                        </div>
+                    )}
+                    <p className="text-white/60 text-xs font-bold mt-2 uppercase tracking-[0.3em] relative z-10">Version 1.5.6</p>
+                    <div className="mt-12 flex gap-1 relative z-10">
                         <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{animationDelay: '0ms'}}></div>
                         <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{animationDelay: '150ms'}}></div>
                         <div className="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style={{animationDelay: '300ms'}}></div>
@@ -2082,29 +2882,33 @@
             );
 
             return (
-                <div className="min-h-screen max-w-md mx-auto bg-gray-50 shadow-xl flex flex-col relative">
+                <div className="min-h-screen max-w-md mx-auto app-shell shadow-xl flex flex-col relative">
+                    <SnowfallOverlay enabled={showSnow} />
                     <div className="flex-1 content-area">
-                        {activeTab === 'home' && <HomeView classes={classes} today={today} />}
-                        {activeTab === 'attendance' && <AttendanceView classes={classes} today={today} appSettings={appSettings} />}
-                        {activeTab === 'report' && <ReportView classes={classes} today={today} />}
-                        {activeTab === 'settings' && <SettingsView classes={classes} appSettings={appSettings} />}
+                        {activeTab === 'home' && <HomeView classes={classes} today={today} isChristmas={isChristmas} />}
+                        {activeTab === 'attendance' && <AttendanceView classes={classes} today={today} appSettings={appSettings} isChristmas={isChristmas} />}
+                        {activeTab === 'report' && <ReportView classes={classes} today={today} isChristmas={isChristmas} />}
+                        {activeTab === 'settings' && <SettingsView classes={classes} appSettings={appSettings} themeSettings={themeSettings} isChristmas={isChristmas} />}
                     </div>
-                    <nav className="fixed bottom-0 w-full max-w-md glass-nav border-t border-gray-100 flex h-20 items-center justify-around z-[70] shadow-lg rounded-t-[2.5rem] px-4">
-                        <TabItem active={activeTab==='home'} onClick={()=>setActiveTab('home')} icon={<Icons.Home />} label="หน้าหลัก" />
-                        <TabItem active={activeTab==='attendance'} onClick={()=>setActiveTab('attendance')} icon={<Icons.Attendance />} label="เช็กชื่อ" isMain />
-                        <TabItem active={activeTab==='report'} onClick={()=>setActiveTab('report')} icon={<Icons.Report />} label="รายงาน" />
-                        <TabItem active={activeTab==='settings'} onClick={()=>setActiveTab('settings')} icon={<Icons.Settings />} label="ตั้งค่า" />
+                    <nav className={`fixed bottom-0 w-full max-w-md glass-nav border-t flex h-20 items-center justify-around z-[70] shadow-lg rounded-t-[2.5rem] px-4 ${isChristmas ? 'border-amber-300/40' : 'border-gray-100'}`}>
+                        <TabItem active={activeTab==='home'} onClick={()=>setActiveTab('home')} icon={<Icons.Home />} label="หน้าหลัก" isChristmas={isChristmas} />
+                        <TabItem active={activeTab==='attendance'} onClick={()=>setActiveTab('attendance')} icon={<Icons.Attendance />} label="เช็กชื่อ" isMain isChristmas={isChristmas} />
+                        <TabItem active={activeTab==='report'} onClick={()=>setActiveTab('report')} icon={<Icons.Report />} label="รายงาน" isChristmas={isChristmas} />
+                        <TabItem active={activeTab==='settings'} onClick={()=>setActiveTab('settings')} icon={<Icons.Settings />} label="ตั้งค่า" isChristmas={isChristmas} />
                     </nav>
                 </div>
             );
         };
 
-        const TabItem = ({ active, onClick, icon, label, isMain }) => (
-            <button onClick={onClick} className={`flex flex-col items-center justify-center h-full w-full transition-all ${active ? 'text-primary' : 'text-gray-400'}`}>
-                <div className={`${isMain && active ? 'bg-primary text-white p-3 rounded-full -mt-10 shadow-lg scale-110' : isMain ? 'bg-white text-gray-400 p-3 rounded-full -mt-8 shadow border border-gray-50' : ''} transition-all flex items-center justify-center`}>
+        const TabItem = ({ active, onClick, icon, label, isMain, isChristmas }) => (
+            <button onClick={onClick} className={`flex flex-col items-center justify-center h-full w-full transition-all relative ${active ? 'text-primary' : 'text-gray-400'}`}>
+                <div className={`${isMain && active ? `${isChristmas ? 'xmas-sapphire-grad ring-2 ring-amber-300/80' : 'bg-primary'} text-white p-3 rounded-full -mt-10 shadow-lg scale-110` : isMain ? `bg-white text-gray-400 p-3 rounded-full -mt-8 shadow border ${isChristmas ? 'border-amber-200/75 text-[#0B5ED7]/70' : 'border-gray-50'}` : ''} transition-all flex items-center justify-center`}>
                     {icon}
                 </div>
-                <span className="text-[14px] mt-1 font-medium">{label}</span>
+                <span className={`text-[14px] mt-1 ${active ? 'font-bold' : 'font-medium'}`}>{label}</span>
+                {active && isChristmas && !isMain && (
+                    <span className="absolute bottom-1.5 w-4 h-1 rounded-full bg-gradient-to-r from-[#0B6FD6] to-[#E5B842]"></span>
+                )}
             </button>
         );
 
